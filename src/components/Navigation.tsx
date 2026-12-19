@@ -54,7 +54,7 @@ export const Navigation = () => {
       <div className="container-max section-padding">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
-          <button onClick={() => goToSection('home')} className="flex items-center space-x-2">
+          <button onClick={() => goToSection('home')} className="flex items-center space-x-2 shrink-0 mr-6">
             <div className="h-7 w-7 md:h-8 md:w-8 object-fill">
               <img src='/logo-svg.svg' alt='site logo'/>
             </div>
@@ -64,7 +64,7 @@ export const Navigation = () => {
           </button>
 
           {/* Desktop Menu */}
-          <div className="hidden md:flex items-center space-x-6 lg:space-x-8">
+          <div className="hidden lg:flex items-center space-x-5 xl:space-x-7 whitespace-nowrap">
             {sections.map((s) => (
               <button
                 key={s.id}
@@ -94,14 +94,14 @@ export const Navigation = () => {
             </button>
             <Button asChild className="bg-chef-olive hover:bg-chef-olive/90 text-white">
               <a href={siteInfo.booking} target="_blank" rel="noopener noreferrer">
-                Prenota il check-up gratuito
+                Prenota il check-up
               </a>
             </Button>
           </div>
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden p-2"
+            className="lg:hidden p-2"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label="Menu"
           >
@@ -115,7 +115,7 @@ export const Navigation = () => {
 
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden absolute top-16 left-0 w-full glass-effect border-t">
+          <div className="lg:hidden absolute top-16 md:top-20 left-0 w-full glass-effect border-t">
             <div className="section-padding py-4 space-y-4">
               {sections.map((s) => (
                 <button

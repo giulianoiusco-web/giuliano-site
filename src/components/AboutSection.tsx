@@ -5,23 +5,23 @@ export const AboutSection = () => {
   const achievements = [
     {
       icon: <Award className="h-6 w-6" />,
-      title: "10+ anni di esperienza",
-      description: "In cucine stellate e ristoranti internazionali"
+      title: "15 anni di esperienza",
+      description: "In ristoranti, resort e crociere, in Italia e all'estero"
     },
     {
       icon: <Users className="h-6 w-6" />,
-      title: "30+ ristoranti",
-      description: "Affiancati verso risultati concreti"
+      title: "Esperienza internazionale",
+      description: "Italia, Norvegia, Australia, Oman e Honduras"
     },
     {
       icon: <BookOpen className="h-6 w-6" />,
-      title: "Formatore professionale",
-      description: "HACCP, management e tecniche di ristorazione"
+      title: "Docente e formatore",
+      description: "Tecniche di ristorazione, HACCP e formazione delle brigate"
     },
     {
       icon: <Briefcase className="h-6 w-6" />,
-      title: "Business strategist",
-      description: "Specializzato in ottimizzazione F&B"
+      title: "Menù e organizzazione",
+      description: "Sviluppo menù, food cost, flussi di lavoro e procedure"
     }
   ];
 
@@ -48,19 +48,19 @@ export const AboutSection = () => {
             
             <div className="text-lg text-chef-charcoal/80 space-y-6 mb-8 leading-relaxed">
               <p>
-                Chef e consulente con oltre 10 anni di esperienza maturata in ristoranti Michelin, resort a cinque stelle e catering internazionali.
+                Chef e consulente con circa 15 anni di esperienza in ristoranti, resort e crociere in Italia e all'estero, con stage presso Spazio Niko Romito. Oggi affianco ristoranti, hotel e catering e insegno tecniche di ristorazione.
               </p>
-              
+
               <p>
-                • Cucina italiana e mediterranea contemporanea, tecniche CBT e plant based; sviluppo di menù ad alta marginalità con rigoroso controllo del food cost.
+                • Cucina italiana e mediterranea contemporanea, tecniche CBT e plant based; sviluppo di menù con attenzione al controllo del food cost.
               </p>
-              
+
               <p>
-                • Coordinamento di brigate fino a 25 professionisti e fino a 500 coperti al giorno; ottimizzazione dei flussi di lavoro e piena conformità agli standard HACCP.
+                • Direzione e coordinamento della cucina e della brigata; ottimizzazione dei flussi di lavoro e applicazione delle procedure HACCP.
               </p>
-              
+
               <p>
-                • Lavoro di squadra, gestione dello stress e problem solving efficace. Comunicazione fluente in italiano, inglese e spagnolo.
+                • Lavoro di squadra, gestione dello stress e problem solving. Italiano madrelingua, inglese C1, spagnolo intermedio.
               </p>
             </div>
 

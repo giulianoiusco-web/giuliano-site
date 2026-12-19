@@ -97,7 +97,7 @@ export const ServicesSection = () => {
               onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
               className="bg-chef-terracotta hover:bg-chef-terracotta/90 text-white px-8 py-3 rounded-lg font-medium transition-colors"
             >
-              Richiedi Consulenza Gratuita
+              Prenota la prima call gratuita di 15 minuti
             </button>
           </div>
         </div>

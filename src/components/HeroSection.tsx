@@ -1,6 +1,7 @@
 
 import { ArrowDown, Star, Award, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { siteInfo } from '@/lib/siteInfo';
 
 export const HeroSection = () => {
   const scrollToContact = () => {
@@ -44,36 +45,38 @@ export const HeroSection = () => {
             {/* Stats */}
             <div className="grid grid-cols-3 gap-4 md:gap-6">
               <div className="text-center">
-                <div className="text-2xl md:text-3xl font-bold text-chef-olive">10+</div>
+                <div className="text-2xl md:text-3xl font-bold text-chef-olive">15</div>
                 <div className="text-xs md:text-sm text-gray-300">Anni di esperienza</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl md:text-3xl font-bold text-chef-olive">30+</div>
-                <div className="text-xs md:text-sm text-gray-300">Ristoranti</div>
+                <div className="text-2xl md:text-3xl font-bold text-chef-olive">5</div>
+                <div className="text-xs md:text-sm text-gray-300">Paesi in cui ho lavorato</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl md:text-3xl font-bold text-chef-olive">200+</div>
-                <div className="text-xs md:text-sm text-gray-300">ore di formazione erogate</div>
+                <div className="text-2xl md:text-3xl font-bold text-chef-olive">15+</div>
+                <div className="text-xs md:text-sm text-gray-300">Corsi e certificazioni</div>
               </div>
             </div>
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 py-2 md:py-0">
-              <Button 
-                onClick={scrollToContact}
+              <Button
+                asChild
                 size="lg"
                 className="bg-chef-olive hover:bg-chef-olive/90 text-white text-base md:text-lg px-6 md:px-8 py-3 md:py-4"
               >
-                Consulenza Gratuita
-                <ArrowDown className="ml-2 h-5 w-5" />
+                <a href={siteInfo.booking} target="_blank" rel="noopener noreferrer">
+                  Prenota il check-up gratuito
+                </a>
               </Button>
-              <Button 
+              <Button
                 variant="outline"
                 size="lg"
                 className="border-2 border-white bg-white/10 backdrop-blur-sm text-white hover:bg-white hover:text-chef-charcoal text-base md:text-lg px-6 md:px-8 py-3 md:py-4"
-                onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })}
+                onClick={scrollToContact}
               >
-                Scopri di Più
+                Altri modi per contattarmi
+                <ArrowDown className="ml-2 h-5 w-5" />
               </Button>
             </div>
           </div>

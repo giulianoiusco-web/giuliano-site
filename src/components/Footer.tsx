@@ -1,5 +1,7 @@
 
+import { Link } from 'react-router-dom';
 import { ChefHat, Heart, Instagram, Linkedin, Mail, Phone } from 'lucide-react';
+import { siteInfo } from '@/lib/siteInfo';
 
 export const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -32,7 +34,7 @@ export const Footer = () => {
                 <Instagram className="h-6 w-6" />
               </a>
               <a 
-                href="https://linkedin.com/in/giuliano-iusco" 
+                href="https://www.linkedin.com/in/giuliano-iusco-4189b437"
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="text-gray-400 hover:text-chef-olive transition-colors"
@@ -58,9 +60,9 @@ export const Footer = () => {
           <div>
             <h4 className="text-white font-semibold mb-4">Servizi</h4>
             <ul className="space-y-2 text-gray-300">
-              <li><a href="#services" className="hover:text-chef-olive transition-colors">Menu Engineering</a></li>
-              <li><a href="#services" className="hover:text-chef-olive transition-colors">Consulenza Operativa</a></li>
-              <li><a href="#services" className="hover:text-chef-olive transition-colors">Team Training</a></li>
+              <li><a href="/#services" className="hover:text-chef-olive transition-colors">Menu Engineering</a></li>
+              <li><a href="/#services" className="hover:text-chef-olive transition-colors">Consulenza Operativa</a></li>
+              <li><a href="/#services" className="hover:text-chef-olive transition-colors">Team Training</a></li>
             </ul>
           </div>
 
@@ -82,7 +84,7 @@ export const Footer = () => {
               </div>
               <div>
                 <div className="text-sm text-gray-400">WhatsApp</div>
-                <a href="https://wa.me/393492169864" className="hover:text-chef-olive transition-colors">
+                <a href="https://wa.me/393492169864" target="_blank" rel="noopener noreferrer" className="hover:text-chef-olive transition-colors">
                   Invia messaggio
                 </a>
               </div>
@@ -94,12 +96,19 @@ export const Footer = () => {
         <div className="border-t border-chef-charcoal/20 mt-12 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div className="text-gray-400 text-sm">
-              © {currentYear} SosCucina Consulenza Culinaria. Tutti i diritti riservati.
+              © {currentYear} SosCucina Consulenza Culinaria di {siteInfo.owner}
+              {siteInfo.piva ? ` · P.IVA ${siteInfo.piva}` : ''}
+              {siteInfo.sedeLegale ? ` · ${siteInfo.sedeLegale}` : ''}. Tutti i diritti riservati.
             </div>
-            
+            <div className="flex space-x-6 text-sm text-gray-400">
+              <Link to="/formazione" className="hover:text-chef-olive transition-colors">Formazione e certificazioni</Link>
+              <Link to="/media" className="hover:text-chef-olive transition-colors">Media</Link>
+              <Link to="/privacy" className="hover:text-chef-olive transition-colors">Privacy e cookie</Link>
+            </div>
           </div>
         </div>
       </div>
     </footer>
   );
 };
+

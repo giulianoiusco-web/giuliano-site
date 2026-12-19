@@ -1,17 +1,25 @@
 
-import { Phone, Mail, MessageCircle, Instagram, Linkedin, MapPin, Clock, CheckCircle } from 'lucide-react';
+import { Phone, Mail, MessageCircle, Instagram, Linkedin, MapPin, Clock, CheckCircle, CalendarCheck } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { siteInfo } from '@/lib/siteInfo';
 
 export const CTASection = () => {
   const contactMethods = [
     {
       icon: <Phone className="h-6 w-6" />,
-      title: "Chiamata diretta o WhatsApp",
+      title: "Chiamata diretta",
       subtitle: "Valutiamo insieme obiettivi e opportunità per una collaborazione efficace",
       contact: "+39 349 216 9864",
-      action: "tel:+393492169864",
-      primary: true
+      action: "tel:+393492169864"
+    },
+    {
+      icon: <MessageCircle className="h-6 w-6" />,
+      title: "WhatsApp",
+      subtitle: "Scrivimi per fissare la prima call",
+      contact: "+39 349 216 9864",
+      action: "https://wa.me/393492169864?text=Buongiorno%2C%20vorrei%20prenotare%20la%20prima%20call%20gratuita%20di%2015%20minuti.",
+      external: true
     },
     {
       icon: <Mail className="h-6 w-6" />,
@@ -25,14 +33,16 @@ export const CTASection = () => {
       title: "Instagram",
       subtitle: "Portfolio visivo",
       contact: "@iuscoforfood",
-      action: "https://instagram.com/iuscoforfood"
+      action: "https://instagram.com/iuscoforfood",
+      external: true
     },
     {
       icon: <Linkedin className="h-6 w-6" />,
       title: "LinkedIn",
       subtitle: "Network professionale",
       contact: "Giuliano Iusco",
-      action: "https://linkedin.com/in/giuliano-iusco"
+      action: "https://www.linkedin.com/in/giuliano-iusco-4189b437",
+      external: true
     }
   ];
 
@@ -108,18 +118,36 @@ export const CTASection = () => {
           <div className="animate-slide-in-left">
             <div className="bg-white rounded-3xl p-8 shadow-2xl">
               <h3 className="text-2xl font-playfair font-bold text-chef-charcoal mb-6 text-center">
-                Come contatttrmi              </h3>
+                Come contattarmi
+              </h3>
               
               <div className="space-y-4">
+                <a
+                  href={siteInfo.booking}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 w-full rounded-lg bg-chef-olive hover:bg-chef-olive/90 text-white font-semibold text-lg px-6 py-4 shadow-lg transition-colors"
+                >
+                  <CalendarCheck className="h-6 w-6" />
+                  Prenota il check-up gratuito
+                </a>
+                <p className="text-center text-sm text-chef-charcoal/60">
+                  Chiamata di 15 minuti, lunedì e mercoledì. Oppure scrivimi:
+                </p>
                 {contactMethods.map((method, index) => (
-                  <Card 
+                  <a
                     key={index}
+                    href={method.action}
+                    target={method.external ? '_blank' : undefined}
+                    rel={method.external ? 'noopener noreferrer' : undefined}
+                    className="block"
+                  >
+                  <Card
                     className={`hover-lift cursor-pointer transition-all duration-300 ${
-                      method.primary 
-                        ? 'border-chef-olive shadow-lg bg-chef-olive/5' 
-                        : 'border-gray-200 hover:border-chef-olive/50'
+                      method.primary
+                        ? 'border-chef-olive shadow-lg bg-chef-olive/5'
+                        : 'bg-white border-gray-200 hover:border-chef-olive/50'
                     }`}
-                    onClick={() => window.open(method.action, '_blank')}
                   >
                     <CardContent className="p-6">
                       <div className="flex items-center space-x-4">
@@ -147,6 +175,7 @@ export const CTASection = () => {
                       </div>
                     </CardContent>
                   </Card>
+                  </a>
                 ))}
               </div>
 
@@ -157,3 +186,4 @@ export const CTASection = () => {
     </section>
   );
 };
+

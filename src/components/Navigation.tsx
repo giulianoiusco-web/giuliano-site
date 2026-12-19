@@ -1,75 +1,101 @@
 
 import { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { siteInfo } from '@/lib/siteInfo';
+
+const sections = [
+  { id: 'home', label: 'Home' },
+  { id: 'services', label: 'Servizi' },
+  { id: 'about', label: 'Chi Sono' },
+  { id: 'projects', label: 'Progetti' },
+];
 
 export const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const onHome = pathname === '/';
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const scrollToSection = (sectionId: string) => {
-    document.getElementById(sectionId)?.scrollIntoView({ 
-      behavior: 'smooth',
-      block: 'start'
-    });
+  const goToSection = (sectionId: string) => {
     setIsMobileMenuOpen(false);
+    if (onHome) {
+      document.getElementById(sectionId)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    } else {
+      navigate(`/#${sectionId}`);
+    }
   };
+
+  const goToPage = (path: string) => {
+    setIsMobileMenuOpen(false);
+    navigate(path);
+  };
+
+  const solid = isScrolled || !onHome;
 
   return (
     <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${
-      isScrolled ? 'glass-effect shadow-lg' : 'bg-transparent'
+      solid ? 'glass-effect shadow-lg' : 'bg-transparent'
     }`}>
       <div className="container-max section-padding">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
-          <div className="flex items-center space-x-2">
+          <button onClick={() => goToSection('home')} className="flex items-center space-x-2">
             <div className="h-7 w-7 md:h-8 md:w-8 object-fill">
               <img src='/logo-svg.svg' alt='site logo'/>
             </div>
             <span className="text-lg md:text-xl font-playfair font-bold text-chef-olive">
               SosCucina
             </span>
-          </div>
+          </button>
 
           {/* Desktop Menu */}
           <div className="hidden md:flex items-center space-x-6 lg:space-x-8">
-            <button 
-              onClick={() => scrollToSection('home')}
+            {sections.map((s) => (
+              <button
+                key={s.id}
+                onClick={() => goToSection(s.id)}
+                className="text-chef-olive hover:text-chef-terracotta transition-colors"
+              >
+                {s.label}
+              </button>
+            ))}
+            <button
+              onClick={() => goToPage('/formazione')}
               className="text-chef-olive hover:text-chef-terracotta transition-colors"
             >
-              Home
+              Formazione
             </button>
-            <button 
-              onClick={() => scrollToSection('services')}
+            <button
+              onClick={() => goToPage('/media')}
               className="text-chef-olive hover:text-chef-terracotta transition-colors"
             >
-              Servizi
+              Media
             </button>
-            <button 
-              onClick={() => scrollToSection('about')}
+            <button
+              onClick={() => goToSection('contact')}
               className="text-chef-olive hover:text-chef-terracotta transition-colors"
-            >
-              Chi Sono
-            </button>
-            <button 
-              onClick={() => scrollToSection('gallery')}
-              className="text-chef-olive hover:text-chef-terracotta transition-colors"
-            >
-              Progetti
-            </button>
-            <Button 
-              onClick={() => scrollToSection('contact')}
-              className="bg-chef-olive hover:bg-chef-olive/90 text-white"
             >
               Contatti
+            </button>
+            <Button asChild className="bg-chef-olive hover:bg-chef-olive/90 text-white">
+              <a href={siteInfo.booking} target="_blank" rel="noopener noreferrer">
+                Prenota il check-up gratuito
+              </a>
             </Button>
           </div>
 
@@ -77,6 +103,7 @@ export const Navigation = () => {
           <button
             className="md:hidden p-2"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label="Menu"
           >
             {isMobileMenuOpen ? (
               <X className="h-6 w-6 text-chef-charcoal" />
@@ -90,35 +117,37 @@ export const Navigation = () => {
         {isMobileMenuOpen && (
           <div className="md:hidden absolute top-16 left-0 w-full glass-effect border-t">
             <div className="section-padding py-4 space-y-4">
-              <button 
-                onClick={() => scrollToSection('home')}
+              {sections.map((s) => (
+                <button
+                  key={s.id}
+                  onClick={() => goToSection(s.id)}
+                  className="block w-full text-left text-chef-charcoal hover:text-chef-olive transition-colors"
+                >
+                  {s.label}
+                </button>
+              ))}
+              <button
+                onClick={() => goToPage('/formazione')}
                 className="block w-full text-left text-chef-charcoal hover:text-chef-olive transition-colors"
               >
-                Home
+                Formazione
               </button>
-              <button 
-                onClick={() => scrollToSection('services')}
+              <button
+                onClick={() => goToPage('/media')}
                 className="block w-full text-left text-chef-charcoal hover:text-chef-olive transition-colors"
               >
-                Servizi
+                Media
               </button>
-              <button 
-                onClick={() => scrollToSection('about')}
+              <button
+                onClick={() => goToSection('contact')}
                 className="block w-full text-left text-chef-charcoal hover:text-chef-olive transition-colors"
-              >
-                Chi Sono
-              </button>
-              <button 
-                onClick={() => scrollToSection('gallery')}
-                className="block w-full text-left text-chef-charcoal hover:text-chef-olive transition-colors"
-              >
-                Progetti
-              </button>
-              <Button 
-                onClick={() => scrollToSection('contact')}
-                className="w-full bg-chef-olive hover:bg-chef-olive/90 text-white"
               >
                 Contatti
+              </button>
+              <Button asChild className="w-full bg-chef-olive hover:bg-chef-olive/90 text-white">
+                <a href={siteInfo.booking} target="_blank" rel="noopener noreferrer" onClick={() => setIsMobileMenuOpen(false)}>
+                  Prenota il check-up gratuito
+                </a>
               </Button>
             </div>
           </div>

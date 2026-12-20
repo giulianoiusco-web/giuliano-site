@@ -34,9 +34,10 @@ export const Footer = () => {
                 <Instagram className="h-6 w-6" />
               </a>
               <a 
-                href="https://www.linkedin.com/in/giuliano-iusco-b76644457/"
+                href="https://www.linkedin.com/company/sos-cucina/"
                 target="_blank" 
                 rel="noopener noreferrer"
+                aria-label="Pagina LinkedIn di SOS Cucina"
                 className="text-gray-400 hover:text-chef-olive transition-colors"
               >
                 <Linkedin className="h-6 w-6" />

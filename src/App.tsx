@@ -11,6 +11,7 @@ import Media from "./pages/Media";
 import Articoli from "./pages/Articoli";
 import Articolo from "./pages/Articolo";
 import Prenota from "./pages/Prenota";
+import Calcolatore from "./pages/Calcolatore";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +29,7 @@ const App = () => (
           <Route path="/articoli" element={<Articoli />} />
           <Route path="/articoli/:slug" element={<Articolo />} />
           <Route path="/prenota" element={<Prenota />} />
+          <Route path="/calcolatore-food-cost" element={<Calcolatore />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

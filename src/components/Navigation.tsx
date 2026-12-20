@@ -93,6 +93,12 @@ export const Navigation = () => {
               Articoli
             </button>
             <button
+              onClick={() => goToPage('/calcolatore-food-cost')}
+              className="text-chef-olive hover:text-chef-terracotta transition-colors"
+            >
+              Food cost
+            </button>
+            <button
               onClick={() => goToSection('contact')}
               className="text-chef-olive hover:text-chef-terracotta transition-colors"
             >
@@ -149,6 +155,12 @@ export const Navigation = () => {
                 className="block w-full text-left text-chef-charcoal hover:text-chef-olive transition-colors"
               >
                 Articoli
+              </button>
+              <button
+                onClick={() => goToPage('/calcolatore-food-cost')}
+                className="block w-full text-left text-chef-charcoal hover:text-chef-olive transition-colors"
+              >
+                Calcolatore food cost
               </button>
               <button
                 onClick={() => goToSection('contact')}

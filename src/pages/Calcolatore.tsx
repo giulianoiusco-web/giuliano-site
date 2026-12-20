@@ -336,6 +336,13 @@ const Calcolatore = () => {
           <p>
             I dati che inserisci restano nel tuo browser: non li salviamo e non li riceviamo.
           </p>
+          <p>
+            Vuoi capire dove intervenire oltre ai costi?{' '}
+            <Link to="/test-cucina" className="text-chef-olive underline underline-offset-4">
+              Fai il test «Quanto è in ordine la tua cucina?»
+            </Link>
+            : dodici domande, tre minuti.
+          </p>
         </section>
       </main>
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-chef-olive text-white px-4 py-3 flex items-center justify-between gap-3 print:hidden">

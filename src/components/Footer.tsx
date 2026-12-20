@@ -105,6 +105,7 @@ export const Footer = () => {
               <Link to="/media" className="hover:text-chef-olive transition-colors">Media</Link>
               <Link to="/articoli" className="hover:text-chef-olive transition-colors">Articoli</Link>
               <Link to="/calcolatore-food-cost" className="hover:text-chef-olive transition-colors">Calcolatore food cost</Link>
+              <Link to="/test-cucina" className="hover:text-chef-olive transition-colors">Test della cucina</Link>
               <Link to="/privacy" className="hover:text-chef-olive transition-colors">Privacy e cookie</Link>
             </div>
           </div>

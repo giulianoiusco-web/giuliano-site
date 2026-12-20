@@ -163,6 +163,12 @@ export const Navigation = () => {
                 Calcolatore food cost
               </button>
               <button
+                onClick={() => goToPage('/test-cucina')}
+                className="block w-full text-left text-chef-charcoal hover:text-chef-olive transition-colors"
+              >
+                Test: la tua cucina è in ordine?
+              </button>
+              <button
                 onClick={() => goToSection('contact')}
                 className="block w-full text-left text-chef-charcoal hover:text-chef-olive transition-colors"
               >

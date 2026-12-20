@@ -12,7 +12,7 @@ export const siteInfo = {
   phone: "+39 349 216 9864",
   phoneHref: "tel:+393492169864",
   whatsapp: "https://wa.me/393492169864",
-  instagram: "https://instagram.com/iuscoforfood",
+  instagram: "https://www.instagram.com/_soscucina_/",
   linkedin: "https://www.linkedin.com/in/giuliano-iusco-4189b437",
   // Compila questi campi per mostrarli nel footer e nella privacy (se vuoti, non vengono mostrati).
   piva: "09047850723",

@@ -33,8 +33,8 @@ export const CTASection = () => {
       icon: <Instagram className="h-6 w-6" />,
       title: "Instagram",
       subtitle: "Portfolio visivo",
-      contact: "@iuscoforfood",
-      action: "https://instagram.com/iuscoforfood",
+      contact: "@_soscucina_",
+      action: "https://www.instagram.com/_soscucina_/",
       external: true
     },
     {

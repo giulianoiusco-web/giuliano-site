@@ -232,7 +232,7 @@ const Calcolatore = () => {
               ))}
             </ul>
 
-            <Button type="button" variant="outline" className="mt-4" onClick={() => setRighe((rs) => [...rs, nuovaRiga()])}>
+            <Button type="button" variant="outline" className="mt-4 border-chef-olive/40 bg-white text-chef-charcoal hover:bg-chef-cream" onClick={() => setRighe((rs) => [...rs, nuovaRiga()])}>
               <Plus className="h-4 w-4 mr-2" /> Aggiungi ingrediente
             </Button>
 
@@ -285,15 +285,15 @@ const Calcolatore = () => {
                 </div>
               </dl>
               <div className="bg-white px-6 pb-6 flex flex-wrap gap-2">
-                <Button type="button" variant="outline" size="sm" onClick={copia}>
+                <Button type="button" variant="outline" className="border-chef-olive/40 bg-white text-chef-charcoal hover:bg-chef-cream" size="sm" onClick={copia}>
                   <Copy className="h-4 w-4 mr-2" /> {copiato ? 'Copiato' : 'Copia il riepilogo'}
                 </Button>
-                <Button type="button" variant="outline" size="sm" onClick={() => window.print()}>
+                <Button type="button" variant="outline" className="border-chef-olive/40 bg-white text-chef-charcoal hover:bg-chef-cream" size="sm" onClick={() => window.print()}>
                   <Printer className="h-4 w-4 mr-2" /> Stampa
                 </Button>
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="ghost" className="text-chef-charcoal hover:bg-chef-cream"
                   size="sm"
                   onClick={() => {
                     setPiatto('');

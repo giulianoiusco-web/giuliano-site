@@ -94,7 +94,7 @@ export const Navigation = () => {
             </button>
             <button
               onClick={() => goToPage('/calcolatore-food-cost')}
-              className="text-chef-olive hover:text-chef-terracotta transition-colors"
+              className="hidden xl:inline text-chef-olive hover:text-chef-terracotta transition-colors"
             >
               Food cost
             </button>

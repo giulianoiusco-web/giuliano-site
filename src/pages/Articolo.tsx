@@ -6,7 +6,6 @@ import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { TestoArticolo } from '@/components/TestoArticolo';
 import { articoli } from '@/content/articoli';
-import { siteInfo } from '@/lib/siteInfo';
 import NotFound from './NotFound';
 
 const Articolo = () => {
@@ -59,9 +58,7 @@ const Articolo = () => {
                 return (
                   <div key={i} className="pt-4">
                     <Button asChild size="lg" className="bg-chef-olive hover:bg-chef-olive/90 text-white">
-                      <a href={siteInfo.booking} target="_blank" rel="noopener noreferrer">
-                        Prenota il check-up gratuito di 15 minuti
-                      </a>
+                      <Link to="/prenota">Prenota il check-up gratuito di 15 minuti</Link>
                     </Button>
                   </div>
                 );

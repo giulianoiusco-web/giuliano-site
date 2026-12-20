@@ -1,4 +1,5 @@
 
+import { Link } from 'react-router-dom';
 import { Phone, Mail, MessageCircle, Instagram, Linkedin, MapPin, Clock, CheckCircle, CalendarCheck } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -122,15 +123,13 @@ export const CTASection = () => {
               </h3>
               
               <div className="space-y-4">
-                <a
-                  href={siteInfo.booking}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  to="/prenota"
                   className="flex items-center justify-center gap-2 w-full rounded-lg bg-chef-olive hover:bg-chef-olive/90 text-white font-semibold text-lg px-6 py-4 shadow-lg transition-colors"
                 >
                   <CalendarCheck className="h-6 w-6" />
                   Prenota il check-up gratuito
-                </a>
+                </Link>
                 <p className="text-center text-sm text-chef-charcoal/60">
                   Chiamata di 15 minuti, lunedì e mercoledì. Oppure scrivimi:
                 </p>

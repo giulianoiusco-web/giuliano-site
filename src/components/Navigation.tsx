@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { siteInfo } from '@/lib/siteInfo';
@@ -99,9 +99,9 @@ export const Navigation = () => {
               Contatti
             </button>
             <Button asChild className="bg-chef-olive hover:bg-chef-olive/90 text-white">
-              <a href={siteInfo.booking} target="_blank" rel="noopener noreferrer">
+              <Link to="/prenota">
                 Prenota il check-up
-              </a>
+              </Link>
             </Button>
           </div>
 
@@ -157,9 +157,9 @@ export const Navigation = () => {
                 Contatti
               </button>
               <Button asChild className="w-full bg-chef-olive hover:bg-chef-olive/90 text-white">
-                <a href={siteInfo.booking} target="_blank" rel="noopener noreferrer" onClick={() => setIsMobileMenuOpen(false)}>
+                <Link to="/prenota" onClick={() => setIsMobileMenuOpen(false)}>
                   Prenota il check-up gratuito
-                </a>
+                </Link>
               </Button>
             </div>
           </div>

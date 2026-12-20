@@ -1,4 +1,5 @@
 
+import { Link } from 'react-router-dom';
 import { ArrowDown, Star, Award, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { siteInfo } from '@/lib/siteInfo';
@@ -65,9 +66,9 @@ export const HeroSection = () => {
                 size="lg"
                 className="bg-chef-olive hover:bg-chef-olive/90 text-white text-base md:text-lg px-6 md:px-8 py-3 md:py-4"
               >
-                <a href={siteInfo.booking} target="_blank" rel="noopener noreferrer">
+                <Link to="/prenota">
                   Prenota il check-up gratuito
-                </a>
+                </Link>
               </Button>
               <Button
                 variant="outline"

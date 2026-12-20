@@ -7,6 +7,8 @@ export const siteInfo = {
   emailPrivacy: "info@soscucina.it",
   // Prenotazione check-up gratuito (Google Calendar), decisione di Giuliano 19/12/2026: lunedì 10-11 e mercoledì 15-16, slot da 15 minuti; aperta da subito (20/12/2026).
   booking: "https://calendar.app.google/K8KkukesAsEvs81J6",
+  // Calendario di Google dentro la pagina /prenota (si carica solo se il visitatore lo apre).
+  bookingEmbed: "https://calendar.google.com/calendar/appointments/schedules/AcZssZ3uHefVhE4GKYZkonXdI8UNeXCm9gN2ehl34hDb0BmZ5yWa21mCIJZFcfJaHR80SABBm-vLGwl7?gv=true",
   phone: "+39 349 216 9864",
   phoneHref: "tel:+393492169864",
   whatsapp: "https://wa.me/393492169864",

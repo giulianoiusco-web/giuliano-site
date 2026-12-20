@@ -1,4 +1,4 @@
-﻿
+
 import { useEffect } from 'react';
 import { Navigation } from '@/components/Navigation';
 import { Footer } from '@/components/Footer';
@@ -185,7 +185,8 @@ const Privacy = () => {
           <h2 className={H2}>8. Link ad altri siti</h2>
           <p>
             Il sito contiene semplici link a Instagram, LinkedIn, WhatsApp e alla pagina di prenotazione su Google Calendar
-            (calendar.app.google). Se li apri, valgono le informative di quei servizi.
+            (calendar.app.google). Nella pagina «Prenota» il calendario di Google compare dentro il sito, ma si carica solo
+            se premi «Mostra i giorni liberi». Se apri questi servizi, valgono le loro informative.
           </p>
 
           <h2 className={H2}>9. Modifiche</h2>

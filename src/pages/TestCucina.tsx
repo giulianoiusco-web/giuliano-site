@@ -268,7 +268,7 @@ const TestCucina = () => {
                         <div className="font-semibold text-chef-charcoal">{aree[x.area].nome}</div>
                         <div className="text-sm text-chef-charcoal/60">{x.punti} su 4</div>
                       </div>
-                      <span className={`rounded-full px-3 py-1 text-sm font-semibold ${s.classe}`}>{s.testo}</span>
+                      <span className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold ${s.classe}`}>{s.testo}</span>
                     </li>
                   );
                 })}

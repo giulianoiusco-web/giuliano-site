@@ -259,7 +259,7 @@ const Calcolatore = () => {
             </div>
           </section>
 
-          <aside className="lg:sticky lg:top-28 space-y-5">
+          <aside id="risultato" className="lg:sticky lg:top-28 space-y-5 scroll-mt-24">
             <section className="rounded-3xl border border-chef-olive/20 shadow-lg overflow-hidden" aria-live="polite">
               <div className="bg-chef-olive text-white px-6 py-4 flex items-center gap-3">
                 <Calculator className="h-6 w-6 shrink-0" />
@@ -338,6 +338,14 @@ const Calcolatore = () => {
           </p>
         </section>
       </main>
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-chef-olive text-white px-4 py-3 flex items-center justify-between gap-3 print:hidden">
+        <div className="text-sm leading-tight">
+          <div>Porzione: <strong>{euro(r.costoPorzione)}</strong></div>
+          <div>Food cost: <strong>{haPrezzo && haCosto ? perc(r.foodCost) : '—'}</strong></div>
+        </div>
+        <a href="#risultato" className="rounded-lg bg-white text-chef-olive font-semibold text-sm px-3 py-2">Vedi il risultato</a>
+      </div>
+      <div className="h-16 lg:hidden" aria-hidden="true" />
       <Footer />
     </div>
   );

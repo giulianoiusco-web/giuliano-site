@@ -103,6 +103,7 @@ export const Footer = () => {
             <div className="flex space-x-6 text-sm text-gray-400">
               <Link to="/formazione" className="hover:text-chef-olive transition-colors">Formazione e certificazioni</Link>
               <Link to="/media" className="hover:text-chef-olive transition-colors">Media</Link>
+              <Link to="/articoli" className="hover:text-chef-olive transition-colors">Articoli</Link>
               <Link to="/privacy" className="hover:text-chef-olive transition-colors">Privacy e cookie</Link>
             </div>
           </div>

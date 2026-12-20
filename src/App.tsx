@@ -8,6 +8,8 @@ import NotFound from "./pages/NotFound";
 import Formazione from "./pages/Formazione";
 import Privacy from "./pages/Privacy";
 import Media from "./pages/Media";
+import Articoli from "./pages/Articoli";
+import Articolo from "./pages/Articolo";
 
 const queryClient = new QueryClient();
 
@@ -22,6 +24,8 @@ const App = () => (
           <Route path="/formazione" element={<Formazione />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/media" element={<Media />} />
+          <Route path="/articoli" element={<Articoli />} />
+          <Route path="/articoli/:slug" element={<Articolo />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

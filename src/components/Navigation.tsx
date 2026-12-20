@@ -64,7 +64,7 @@ export const Navigation = () => {
           </button>
 
           {/* Desktop Menu */}
-          <div className="hidden lg:flex items-center space-x-5 xl:space-x-7 whitespace-nowrap">
+          <div className="hidden lg:flex items-center space-x-4 xl:space-x-6 whitespace-nowrap">
             {sections.map((s) => (
               <button
                 key={s.id}
@@ -85,6 +85,12 @@ export const Navigation = () => {
               className="text-chef-olive hover:text-chef-terracotta transition-colors"
             >
               Media
+            </button>
+            <button
+              onClick={() => goToPage('/articoli')}
+              className="text-chef-olive hover:text-chef-terracotta transition-colors"
+            >
+              Articoli
             </button>
             <button
               onClick={() => goToSection('contact')}
@@ -137,6 +143,12 @@ export const Navigation = () => {
                 className="block w-full text-left text-chef-charcoal hover:text-chef-olive transition-colors"
               >
                 Media
+              </button>
+              <button
+                onClick={() => goToPage('/articoli')}
+                className="block w-full text-left text-chef-charcoal hover:text-chef-olive transition-colors"
+              >
+                Articoli
               </button>
               <button
                 onClick={() => goToSection('contact')}

@@ -34,7 +34,7 @@ export const Footer = () => {
                 <Instagram className="h-6 w-6" />
               </a>
               <a 
-                href="https://www.linkedin.com/in/giuliano-iusco-4189b437"
+                href="https://www.linkedin.com/in/giuliano-iusco-b76644457/"
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="text-gray-400 hover:text-chef-olive transition-colors"

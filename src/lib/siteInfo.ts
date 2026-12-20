@@ -13,7 +13,7 @@ export const siteInfo = {
   phoneHref: "tel:+393492169864",
   whatsapp: "https://wa.me/393492169864",
   instagram: "https://www.instagram.com/_soscucina_/",
-  linkedin: "https://www.linkedin.com/in/giuliano-iusco-4189b437",
+  linkedin: "https://www.linkedin.com/in/giuliano-iusco-b76644457/",
   // Compila questi campi per mostrarli nel footer e nella privacy (se vuoti, non vengono mostrati).
   piva: "09047850723",
   // Solo la città: l'indirizzo è privato (decisione di Giuliano del 20/12/2026).

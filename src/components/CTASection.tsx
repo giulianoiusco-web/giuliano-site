@@ -42,7 +42,7 @@ export const CTASection = () => {
       title: "LinkedIn",
       subtitle: "Network professionale",
       contact: "Giuliano Iusco",
-      action: "https://www.linkedin.com/in/giuliano-iusco-4189b437",
+      action: "https://www.linkedin.com/in/giuliano-iusco-b76644457/",
       external: true
     }
   ];

@@ -1,11 +1,11 @@
-﻿// Dati pubblici del sito. Modifica qui i dati mostrati nel footer e nella pagina privacy.
+// Dati pubblici del sito. Modifica qui i dati mostrati nel footer e nella pagina privacy.
 export const siteInfo = {
   brand: "SosCucina",
   owner: "Giuliano Iusco",
   email: "giuliano.iusco@gmail.com",
-  // Email del titolare per la privacy: da attivare su Cloudflare (inoltro alla Gmail) PRIMA di pubblicare.
+  // Email del titolare per la privacy: casella Aruba attiva dal 19/12/2026, inoltra alla Gmail.
   emailPrivacy: "info@soscucina.it",
-  // Prenotazione check-up gratuito (Google Calendar), decisione di Giuliano 19/12/2026: lunedì 10-11 e mercoledì 15-16, slot da 15 minuti.
+  // Prenotazione check-up gratuito (Google Calendar), decisione di Giuliano 19/12/2026: lunedì 10-11 e mercoledì 15-16, slot da 15 minuti; aperta da subito (20/12/2026).
   booking: "https://calendar.app.google/K8KkukesAsEvs81J6",
   phone: "+39 349 216 9864",
   phoneHref: "tel:+393492169864",
@@ -14,6 +14,7 @@ export const siteInfo = {
   linkedin: "https://www.linkedin.com/in/giuliano-iusco-4189b437",
   // Compila questi campi per mostrarli nel footer e nella privacy (se vuoti, non vengono mostrati).
   piva: "09047850723",
-  sedeLegale: "Via Michele Mitolo, 70124 Bari",
+  // Solo la città: l'indirizzo è privato (decisione di Giuliano del 20/12/2026).
+  sedeLegale: "Bari",
 };
 

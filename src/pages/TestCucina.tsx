@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ClipboardCheck, Copy, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ClipboardCheck, Copy, Mail, MessageCircle, RotateCcw } from 'lucide-react';
 import { Navigation } from '@/components/Navigation';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
+import { siteInfo } from '@/lib/siteInfo';
 
 type Area = 'conti' | 'menu' | 'organizzazione' | 'preparazioni' | 'servizio' | 'personale';
 
@@ -172,6 +173,9 @@ const TestCucina = () => {
       'Test gratuito su soscucina.it/test-cucina',
     ].join('\n');
 
+  const messaggio = () =>
+    `Ciao Giuliano, ho fatto il test della cucina sul sito. Il mio locale è: \n\n${testoRisultato()}`;
+
   const copia = async () => {
     try {
       await navigator.clipboard.writeText(testoRisultato());
@@ -304,6 +308,30 @@ const TestCucina = () => {
                   </ol>
                 </section>
               ) : null}
+              <section className="rounded-3xl border border-chef-olive/20 p-6">
+                <h2 className="font-playfair text-xl font-bold text-chef-charcoal mb-2">Vuoi un parere sul tuo risultato?</h2>
+                <p className="text-chef-charcoal/80 mb-4">
+                  Mandamelo con un messaggio già pronto: aggiungi il nome del tuo locale e ti rispondo io. Parte solo se lo invii tu.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild className="bg-chef-olive hover:bg-chef-olive/90 text-white">
+                    <a
+                      href={`${siteInfo.whatsapp}?text=${encodeURIComponent(messaggio())}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MessageCircle className="h-4 w-4 mr-2" /> Su WhatsApp
+                    </a>
+                  </Button>
+                  <Button asChild variant="outline" className="border-chef-olive/40 bg-white text-chef-charcoal hover:bg-chef-cream">
+                    <a
+                      href={`mailto:${siteInfo.emailPrivacy}?subject=${encodeURIComponent('Il mio test della cucina')}&body=${encodeURIComponent(messaggio())}`}
+                    >
+                      <Mail className="h-4 w-4 mr-2" /> Per email
+                    </a>
+                  </Button>
+                </div>
+              </section>
               <section className="rounded-3xl border border-chef-olive/20 p-6">
                 <h2 className="font-playfair text-xl font-bold text-chef-charcoal mb-2">Ne parliamo insieme?</h2>
                 <p className="text-chef-charcoal/80 mb-4">

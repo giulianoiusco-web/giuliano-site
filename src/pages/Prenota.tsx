@@ -14,12 +14,12 @@ const passi = [
   {
     icona: MailCheck,
     titolo: 'Ricevi la conferma',
-    testo: "Arriva per email, con il link per collegarci all'ora scelta.",
+    testo: 'Arriva per email, con il link per la videochiamata su Google Meet.',
   },
   {
     icona: Utensils,
     titolo: 'Parliamo 15 minuti',
-    testo: 'Mi racconti la tua cucina e capiamo insieme da dove conviene partire.',
+    testo: 'In videochiamata o, se preferisci, al telefono: mi racconti la tua cucina e capiamo insieme da dove partire.',
   },
 ];
 
@@ -40,7 +40,7 @@ const Prenota = () => {
             Prenota il check-up gratuito
           </h1>
           <p className="text-lg md:text-xl text-chef-charcoal/80 leading-relaxed">
-            Quindici minuti, gratis e senza impegno, per capire dove la tua cucina può lavorare con più ordine:
+            Quindici minuti al telefono o in videochiamata, gratis e senza impegno, per capire dove la tua cucina può lavorare con più ordine:
             conti, menu, organizzazione, preparazioni o servizio.
           </p>
         </div>
@@ -105,6 +105,10 @@ const Prenota = () => {
               <li>quanti coperti fate in un servizio normale;</li>
               <li>la cosa che oggi ti preoccupa di più in cucina.</li>
             </ul>
+            <p className="mt-4 text-chef-charcoal/80">
+              Preferisci una telefonata normale? Dopo la prenotazione mandami il tuo numero su WhatsApp: ti chiamo io
+              all'ora scelta.
+            </p>
           </div>
           <div className="rounded-2xl border border-chef-olive/15 p-6">
             <h2 className="font-playfair text-2xl font-bold text-chef-charcoal mb-3">Preferisci scrivere?</h2>

@@ -111,7 +111,7 @@ export const articoli: Articolo[] = [
       },
       {
         "t": "p",
-        "x": "Se una o due di queste domande ti hanno fatto esitare, il check-up gratuito è fatto per questo: quindici minuti al telefono, senza impegno, per capire da dove conviene partire."
+        "x": "Se una o due di queste domande ti hanno fatto esitare, il check-up gratuito è fatto per questo: quindici minuti al telefono o in videochiamata, senza impegno, per capire da dove conviene partire."
       },
       {
         "t": "cta"
@@ -211,7 +211,7 @@ export const articoli: Articolo[] = [
       },
       {
         "t": "p",
-        "x": "Se vuoi capire da dove conviene partire nella tua cucina, il check-up gratuito dura quindici minuti, al telefono, senza impegno. Non è un audit e non sostituisce consulenze su temi di legge o sicurezza alimentare: serve a orientarsi."
+        "x": "Se vuoi capire da dove conviene partire nella tua cucina, il check-up gratuito dura quindici minuti, al telefono o in videochiamata, senza impegno. Non è un audit e non sostituisce consulenze su temi di legge o sicurezza alimentare: serve a orientarsi."
       },
       {
         "t": "cta"

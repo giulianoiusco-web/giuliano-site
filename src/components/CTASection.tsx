@@ -131,7 +131,7 @@ export const CTASection = () => {
                   Prenota il check-up gratuito
                 </Link>
                 <p className="text-center text-sm text-chef-charcoal/60">
-                  Chiamata di 15 minuti, lunedì e mercoledì. Oppure scrivimi:
+                  15 minuti al telefono o in videochiamata, lunedì e mercoledì. Oppure scrivimi:
                 </p>
                 {contactMethods.map((method, index) => (
                   <a

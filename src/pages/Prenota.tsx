@@ -28,7 +28,7 @@ const Prenota = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'Prenota il check-up gratuito | SosCucina';
+    document.title = 'Prenota il check-up gratuito | SOS Cucina';
   }, []);
 
   return (

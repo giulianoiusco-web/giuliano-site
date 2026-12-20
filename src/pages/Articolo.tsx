@@ -15,7 +15,7 @@ const Articolo = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
     if (!articolo) return;
-    document.title = `${articolo.titolo} | SosCucina`;
+    document.title = `${articolo.titolo} | SOS Cucina`;
     const meta = document.querySelector('meta[name="description"]');
     const prima = meta?.getAttribute('content') ?? '';
     meta?.setAttribute('content', articolo.descrizione);

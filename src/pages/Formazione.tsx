@@ -55,7 +55,7 @@ const groups: { title: string; items: Course[] }[] = [
 const Formazione = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = "Formazione e certificazioni | SosCucina";
+    document.title = "Formazione e certificazioni | SOS Cucina";
   }, []);
 
   return (

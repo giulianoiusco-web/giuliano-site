@@ -19,8 +19,8 @@ const domande: Domanda[] = [
   },
   {
     area: 'conti',
-    testo: 'Quando un fornitore aumenta i prezzi, aggiorni i costi dei piatti o i prezzi del menu?',
-    risposte: ['Sì, subito', 'Ogni tanto', 'Raramente o mai'],
+    testo: 'Se un fornitore alza i prezzi, rivedi il costo dei piatti?',
+    risposte: ['Sì, a ogni nuovo listino o fattura', 'Quando me ne accorgo', 'Raramente o mai'],
   },
   {
     area: 'menu',
@@ -40,22 +40,22 @@ const domande: Domanda[] = [
   {
     area: 'organizzazione',
     testo: 'La mise en place è completa prima dell\'inizio del servizio?',
-    risposte: ['Sempre', 'Quasi sempre', 'Spesso si finisce durante il servizio'],
+    risposte: ['Sì, pronta e controllata prima di aprire', 'Di solito sì, ma qualcosa si finisce in servizio', 'Spesso si finisce durante il servizio'],
   },
   {
     area: 'preparazioni',
-    testo: 'Le preparazioni in frigo e in congelatore hanno un\'etichetta con contenuto e data?',
-    risposte: ['Sempre', 'A volte', 'Raramente'],
+    testo: 'Tutte le preparazioni in frigo e in congelatore hanno un\'etichetta con contenuto e data?',
+    risposte: ['Sì, sempre', 'Non sempre', 'Raramente o mai'],
   },
   {
     area: 'preparazioni',
-    testo: 'Fai l\'inventario della dispensa e del freddo?',
-    risposte: ['Sì, a cadenza fissa e con i numeri', 'Ogni tanto, a occhio', 'No'],
+    testo: 'Come decidi cosa ordinare ai fornitori?',
+    risposte: ['Guardo le scorte, con quantità minime per i prodotti principali', 'Guardo cosa manca, a occhio', 'Ordino per abitudine o quando finisce'],
   },
   {
     area: 'servizio',
     testo: 'Lo stesso piatto esce uguale anche quando lo prepara un cuoco diverso?',
-    risposte: ['Sì', 'Quasi sempre', 'Dipende da chi c\'è'],
+    risposte: ['Sì, c\'è una scheda o una foto di riferimento', 'Quasi sempre, ma varia con chi cucina', 'Dipende da chi c\'è'],
   },
   {
     area: 'servizio',
@@ -69,8 +69,8 @@ const domande: Domanda[] = [
   },
   {
     area: 'personale',
-    testo: 'Le regole della cucina (igiene, allergeni, procedure) sono scritte e conosciute da tutti?',
-    risposte: ['Sì, e si ripassano', 'Scritte, ma poco lette', 'Non sono scritte'],
+    testo: 'Per ogni piatto sai dire quali allergeni contiene, e chi lavora con te sa dove trovarlo?',
+    risposte: ['Sì, c\'è un elenco aggiornato e tutti, anche in sala, lo sanno usare', 'Lo so io o pochi, non è scritto ovunque', 'Non c\'è un elenco: si chiede al momento'],
   },
 ];
 
@@ -86,7 +86,7 @@ const aree: Record<Area, { nome: string; consiglio: string; link?: { to: string;
   },
   organizzazione: {
     nome: 'Organizzazione del lavoro',
-    consiglio: 'Un piano di lavoro scritto per turno e per postazione toglie domande e ritardi prima del servizio.',
+    consiglio: 'Un piano di lavoro scritto per turno e per postazione: a inizio servizio ognuno sa cosa fare e dove.',
   },
   preparazioni: {
     nome: 'Preparazioni e magazzino',
@@ -94,11 +94,11 @@ const aree: Record<Area, { nome: string; consiglio: string; link?: { to: string;
   },
   servizio: {
     nome: 'Servizio',
-    consiglio: 'Una foto e una scheda di impiattamento per ogni piatto aiutano a farlo uscire sempre uguale, anche nei momenti di punta.',
+    consiglio: 'Una foto e una scheda di impiattamento per ogni piatto: chiunque sia in postazione sa com\'è fatto.',
   },
   personale: {
     nome: 'Personale e formazione',
-    consiglio: 'Un percorso di inserimento scritto e le regole della cucina sempre a portata di mano accorciano i tempi di chi arriva.',
+    consiglio: 'Un percorso di inserimento scritto e le regole della cucina, igiene e allergeni compresi, sempre a portata di mano aiutano chi arriva a lavorare con più sicurezza. Non sostituiscono la formazione obbligatoria.',
   },
 };
 
@@ -119,7 +119,7 @@ const TestCucina = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'Quanto è in ordine la tua cucina? Test gratuito | SosCucina';
+    document.title = 'Quanto è in ordine la tua cucina? Test gratuito | SOS Cucina';
     const meta = document.querySelector('meta[name="description"]');
     const prima = meta?.getAttribute('content') ?? '';
     meta?.setAttribute(
@@ -141,10 +141,12 @@ const TestCucina = () => {
 
   const giudizio =
     risultato.totale >= 20
-      ? 'La tua cucina ha una base solida. Resta da curare qualche dettaglio.'
+      ? `L'organizzazione della tua cucina ha una base solida. Resta da curare qualche dettaglio.${
+          risultato.perArea.some((x) => x.punti <= 1) ? ' Un\'area resta indietro: parti da lì.' : ''
+        }`
       : risultato.totale >= 13
-        ? 'Buona base, con alcuni punti da sistemare: lì si guadagnano tempo e margine.'
-        : 'C\'è spazio per mettere ordine: partire da una o due aree dà risultati in fretta.';
+        ? 'Buona base, con alcuni punti da sistemare. Da lì conviene partire.'
+        : 'C\'è da mettere ordine in più punti. Non serve fare tutto insieme: si parte da una o due aree.';
 
   const d = domande[passo];
   const scelta = risposte[passo];
@@ -277,7 +279,11 @@ const TestCucina = () => {
                   );
                 })}
               </ul>
-              <div className="bg-white px-6 pb-6 pt-2 flex flex-wrap gap-2">
+              <p className="bg-white px-6 pt-2 text-sm text-chef-charcoal/70">
+                È un'indicazione sull'organizzazione, non una verifica di conformità. Per HACCP, allergeni e formazione fanno fede il tuo
+                piano di autocontrollo e il tuo consulente HACCP.
+              </p>
+              <div className="bg-white px-6 pb-6 pt-3 flex flex-wrap gap-2">
                 <Button type="button" variant="outline" size="sm" className="border-chef-olive/40 bg-white text-chef-charcoal hover:bg-chef-cream" onClick={copia}>
                   <Copy className="h-4 w-4 mr-2" /> {copiato ? 'Copiato' : 'Copia il risultato'}
                 </Button>

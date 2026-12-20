@@ -62,7 +62,7 @@ const Privacy = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = "Privacy e cookie | SosCucina";
+    document.title = "Privacy e cookie | SOS Cucina";
   }, []);
 
   return (

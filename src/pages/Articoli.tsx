@@ -8,7 +8,7 @@ import { articoli } from '@/content/articoli';
 const Articoli = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'Articoli | SosCucina';
+    document.title = 'Articoli | SOS Cucina';
   }, []);
 
   return (

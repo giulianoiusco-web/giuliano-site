@@ -76,7 +76,7 @@ const Calcolatore = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'Calcolatore food cost gratuito per ristoranti | SosCucina';
+    document.title = 'Calcolatore food cost gratuito per ristoranti | SOS Cucina';
     const meta = document.querySelector('meta[name="description"]');
     const prima = meta?.getAttribute('content') ?? '';
     meta?.setAttribute(

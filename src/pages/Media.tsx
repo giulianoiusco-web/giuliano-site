@@ -27,7 +27,7 @@ const Media = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = "Media | SosCucina";
+    document.title = "Media | SOS Cucina";
   }, []);
 
   const close = useCallback(() => setOpen(null), []);

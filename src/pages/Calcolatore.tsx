@@ -81,7 +81,7 @@ const Calcolatore = () => {
     const prima = meta?.getAttribute('content') ?? '';
     meta?.setAttribute(
       'content',
-      'Calcola gratis il food cost di un piatto: costo della porzione, percentuale sul prezzo di vendita, margine e prezzo consigliato. Con resa e scarti, IVA inclusa.',
+      'Calcola gratis il food cost di un piatto: costo della porzione, percentuale sul prezzo di vendita, margine e prezzo in menu per il food cost che scegli. Con resa e scarti, IVA inclusa.',
     );
     return () => meta?.setAttribute('content', prima);
   }, []);
@@ -126,7 +126,7 @@ const Calcolatore = () => {
       `Costo per porzione: ${euro(r.costoPorzione)}`,
       haPrezzo ? `Prezzo in menu: ${euro(num(prezzoMenu))} (IVA ${iva}%)` : '',
       haPrezzo ? `Food cost: ${perc(r.foodCost)} · Margine lordo: ${euro(r.margine)}` : '',
-      `Prezzo consigliato al ${obiettivo}%: ${euro(r.consigliato)}`,
+      `Prezzo in menu per un food cost del ${obiettivo}%: ${euro(r.consigliato)}`,
       'Calcolato con soscucina.it/calcolatore-food-cost',
     ]
       .filter(Boolean)

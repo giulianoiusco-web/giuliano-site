@@ -127,7 +127,7 @@ export const Navigation = () => {
 
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden absolute top-16 md:top-20 left-0 w-full glass-effect border-t">
+          <div className="lg:hidden absolute top-16 md:top-20 left-0 w-full bg-[#F8F6F0] shadow-lg border-t border-chef-olive/20">
             <div className="section-padding py-4 space-y-4">
               {sections.map((s) => (
                 <button
@@ -166,7 +166,7 @@ export const Navigation = () => {
                 onClick={() => goToPage('/test-cucina')}
                 className="block w-full text-left text-chef-charcoal hover:text-chef-olive transition-colors"
               >
-                Test: la tua cucina è in ordine?
+                Test gratuito: quanto è in ordine la tua cucina?
               </button>
               <button
                 onClick={() => goToSection('contact')}

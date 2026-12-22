@@ -15,6 +15,7 @@ const sections = [
 export const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isResourcesOpen, setIsResourcesOpen] = useState(false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const onHome = pathname === '/';
@@ -59,7 +60,7 @@ export const Navigation = () => {
               <img src='/logo-svg.svg' alt='site logo'/>
             </div>
             <span className="text-lg md:text-xl font-playfair font-bold text-chef-olive">
-              SosCucina
+              SOS Cucina
             </span>
           </button>
 
@@ -74,24 +75,33 @@ export const Navigation = () => {
                 {s.label}
               </button>
             ))}
-            <button
-              onClick={() => goToPage('/formazione')}
-              className="text-chef-olive hover:text-chef-terracotta transition-colors"
-            >
-              Formazione
-            </button>
-            <button
-              onClick={() => goToPage('/media')}
-              className="text-chef-olive hover:text-chef-terracotta transition-colors"
-            >
-              Media
-            </button>
-            <button
-              onClick={() => goToPage('/articoli')}
-              className="text-chef-olive hover:text-chef-terracotta transition-colors"
-            >
-              Articoli
-            </button>
+            <div className="relative">
+              <button
+                onClick={() => setIsResourcesOpen(!isResourcesOpen)}
+                className="text-chef-olive hover:text-chef-terracotta transition-colors"
+                aria-expanded={isResourcesOpen}
+              >
+                Risorse
+              </button>
+              {isResourcesOpen && (
+                <div className="absolute right-0 top-full mt-3 w-64 bg-[#F8F6F0] shadow-lg rounded-md border border-chef-olive/20 py-2 z-50">
+                  {[
+                    { label: 'Formazione', path: '/formazione' },
+                    { label: 'Media', path: '/media' },
+                    { label: 'Articoli', path: '/articoli' },
+                    { label: 'Test gratuito: quanto è in ordine la tua cucina?', path: '/test-cucina' },
+                  ].map((r) => (
+                    <button
+                      key={r.path}
+                      onClick={() => { setIsResourcesOpen(false); goToPage(r.path); }}
+                      className="block w-full text-left px-4 py-2 text-chef-charcoal hover:text-chef-olive hover:bg-white/60 transition-colors"
+                    >
+                      {r.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             <button
               onClick={() => goToPage('/calcolatore-food-cost')}
               className="hidden xl:inline text-chef-olive hover:text-chef-terracotta transition-colors"

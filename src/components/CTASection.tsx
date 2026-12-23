@@ -26,8 +26,8 @@ export const CTASection = () => {
       icon: <Mail className="h-6 w-6" />,
       title: "Email",
       subtitle: "Documenti e dettagli",
-      contact: "giuliano.iusco@gmail.com",
-      action: "mailto:giuliano.iusco@gmail.com"
+      contact: "info@soscucina.it",
+      action: "mailto:info@soscucina.it"
     },
     {
       icon: <Instagram className="h-6 w-6" />,

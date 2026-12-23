@@ -43,7 +43,7 @@ export const Footer = () => {
                 <Linkedin className="h-6 w-6" />
               </a>
               <a 
-                href="mailto:giuliano.iusco@gmail.com"
+                href="mailto:info@soscucina.it"
                 className="text-gray-400 hover:text-chef-olive-chiaro transition-colors"
               >
                 <Mail className="h-6 w-6" />
@@ -79,8 +79,8 @@ export const Footer = () => {
               </div>
               <div>
                 <div className="text-sm text-gray-400">Email</div>
-                <a href="mailto:giuliano.iusco@gmail.com" className="hover:text-chef-olive-chiaro transition-colors">
-                  giuliano.iusco@gmail.com
+                <a href="mailto:info@soscucina.it" className="hover:text-chef-olive-chiaro transition-colors">
+                  info@soscucina.it
                 </a>
               </div>
               <div>

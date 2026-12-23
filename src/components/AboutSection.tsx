@@ -5,7 +5,7 @@ export const AboutSection = () => {
   const achievements = [
     {
       icon: <Award className="h-6 w-6" />,
-      title: "15 anni di esperienza",
+      title: "In cucina dal 2014",
       description: "In ristoranti, resort e crociere, in Italia e all'estero"
     },
     {
@@ -48,7 +48,7 @@ export const AboutSection = () => {
             
             <div className="text-lg text-chef-charcoal/80 space-y-6 mb-8 leading-relaxed">
               <p>
-                Chef e consulente con circa 15 anni di esperienza in ristoranti, resort e crociere in Italia e all'estero, con stage presso Spazio Niko Romito. Oggi affianco ristoranti, hotel e catering e insegno tecniche di ristorazione.
+                Chef e consulente, in cucina dal 2014: ho lavorato in ristoranti, resort e crociere in Italia e all'estero, con stage presso Spazio Niko Romito. Oggi affianco ristoranti, hotel e catering e insegno tecniche di ristorazione.
               </p>
 
               <p>

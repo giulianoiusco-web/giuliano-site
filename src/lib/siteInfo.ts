@@ -2,7 +2,7 @@
 export const siteInfo = {
   brand: "SOS Cucina",
   owner: "Giuliano Iusco",
-  email: "giuliano.iusco@gmail.com",
+  email: "info@soscucina.it",
   // Email del titolare per la privacy: casella Aruba attiva dal 19/12/2026, inoltra alla Gmail.
   emailPrivacy: "info@soscucina.it",
   // Prenotazione check-up gratuito (Google Calendar), decisione di Giuliano 19/12/2026: lunedì 10-11 e mercoledì 15-16, slot da 15 minuti; aperta da subito (20/12/2026).

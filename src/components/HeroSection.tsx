@@ -46,8 +46,8 @@ export const HeroSection = () => {
             {/* Stats */}
             <div className="grid grid-cols-3 gap-4 md:gap-6">
               <div className="text-center">
-                <div className="text-2xl md:text-3xl font-bold text-chef-olive-chiaro">15</div>
-                <div className="text-xs md:text-sm text-gray-300">Anni di esperienza</div>
+                <div className="text-2xl md:text-3xl font-bold text-chef-olive-chiaro">2014</div>
+                <div className="text-xs md:text-sm text-gray-300">Inizio in cucina</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl md:text-3xl font-bold text-chef-olive-chiaro">5</div>

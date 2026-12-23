@@ -9,13 +9,13 @@ export const Footer = () => {
   return (
     <footer className="bg-chef-charcoal border-t border-chef-charcoal/20">
       <div className="container-max section-padding py-12">
-        <div className="grid md:grid-cols-4 gap-8">
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="md:col-span-2">
             <div className="flex items-center space-x-2 mb-4">
               <ChefHat className="h-8 w-8 text-chef-olive" />
               <span className="text-2xl font-playfair font-bold text-white">
-                SosCucina
+                SOS Cucina
               </span>
             </div>
             <p className="text-gray-300 leading-relaxed mb-6 max-w-md">
@@ -97,11 +97,11 @@ export const Footer = () => {
         <div className="border-t border-chef-charcoal/20 mt-12 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div className="text-gray-400 text-sm">
-              © {currentYear} SosCucina Consulenza Culinaria di {siteInfo.owner}
+              © {currentYear} SOS Cucina · Consulenza Culinaria di {siteInfo.owner}
               {siteInfo.piva ? ` · P.IVA ${siteInfo.piva}` : ''}
               {siteInfo.sedeLegale ? ` · ${siteInfo.sedeLegale}` : ''}. Tutti i diritti riservati.
             </div>
-            <div className="flex space-x-6 text-sm text-gray-400">
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-gray-400">
               <Link to="/formazione" className="hover:text-chef-olive transition-colors">Formazione e certificazioni</Link>
               <Link to="/media" className="hover:text-chef-olive transition-colors">Media</Link>
               <Link to="/articoli" className="hover:text-chef-olive transition-colors">Articoli</Link>

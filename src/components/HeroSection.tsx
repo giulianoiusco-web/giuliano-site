@@ -30,7 +30,7 @@ export const HeroSection = () => {
       <div className="container-max section-padding relative z-10  md:py-16">
         <div className="grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
           {/* Content */}
-          <div className="text-white animate-fade-in  md:space-y-8">
+          <div className="text-white animate-fade-in space-y-6 md:space-y-8">
             <div>
               <h1 className="text-3xl sm:text-3xl md:text-4xl lg:text-5xl font-playfair font-bold leading-tight mb-6">
                 Trasforma le urgenze di ogni giorno in 

@@ -1,6 +1,6 @@
 // Dati pubblici del sito. Modifica qui i dati mostrati nel footer e nella pagina privacy.
 export const siteInfo = {
-  brand: "SosCucina",
+  brand: "SOS Cucina",
   owner: "Giuliano Iusco",
   email: "giuliano.iusco@gmail.com",
   // Email del titolare per la privacy: casella Aruba attiva dal 19/12/2026, inoltra alla Gmail.

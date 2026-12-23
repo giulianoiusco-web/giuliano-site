@@ -17,6 +17,24 @@ export const Navigation = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isResourcesOpen, setIsResourcesOpen] = useState(false);
   const resourcesRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+
+  // Il menu del telefono si chiude toccando fuori o con Esc.
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const handlePointer = (e: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) setIsMobileMenuOpen(false);
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', handlePointer);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointer);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [isMobileMenuOpen]);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const onHome = pathname === '/';
@@ -70,15 +88,15 @@ export const Navigation = () => {
   const solid = isScrolled || !onHome;
 
   return (
-    <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${
-      solid ? 'glass-effect shadow-lg' : 'bg-transparent'
+    <nav ref={navRef} className={`fixed top-0 w-full z-50 transition-all duration-300 ${
+      solid || isMobileMenuOpen ? 'bg-[#F8F6F0] shadow-lg' : 'bg-transparent'
     }`}>
       <div className="container-max section-padding">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
           <button onClick={() => goToSection('home')} className="flex items-center space-x-2 shrink-0 mr-6">
             <div className="h-7 w-7 md:h-8 md:w-8 object-fill">
-              <img src='/logo-svg.svg' alt='site logo'/>
+              <img src='/logo-svg.svg' alt=''/>
             </div>
             <span className="text-lg md:text-xl font-playfair font-bold text-chef-olive">
               SOS Cucina
@@ -105,11 +123,12 @@ export const Navigation = () => {
                 Risorse
               </button>
               {isResourcesOpen && (
-                <div className="absolute right-0 top-full mt-3 w-64 bg-[#F8F6F0] shadow-lg rounded-md border border-chef-olive/20 py-2 z-50">
+                <div className="absolute right-0 top-full mt-3 w-72 whitespace-normal bg-[#F8F6F0] shadow-lg rounded-md border border-chef-olive/20 py-2 z-50">
                   {[
                     { label: 'Formazione', path: '/formazione' },
                     { label: 'Media', path: '/media' },
                     { label: 'Articoli', path: '/articoli' },
+                    { label: 'Calcolatore food cost', path: '/calcolatore-food-cost' },
                     { label: 'Test gratuito: quanto è in ordine la tua cucina?', path: '/test-cucina' },
                   ].map((r) => (
                     <button
@@ -123,12 +142,6 @@ export const Navigation = () => {
                 </div>
               )}
             </div>
-            <button
-              onClick={() => goToPage('/calcolatore-food-cost')}
-              className="hidden xl:inline text-chef-olive hover:text-chef-terracotta transition-colors"
-            >
-              Food cost
-            </button>
             <button
               onClick={() => goToSection('contact')}
               className="text-chef-olive hover:text-chef-terracotta transition-colors"

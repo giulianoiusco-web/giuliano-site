@@ -65,7 +65,7 @@ export const CTASection = () => {
       </div>
 
       <div className="container-max section-padding relative z-10">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           {/* Content Side */}
           <div className="animate-fade-in">
             <h2 className="text-4xl md:text-5xl font-playfair font-bold text-white mb-6">
@@ -117,7 +117,7 @@ export const CTASection = () => {
 
           {/* Contact Methods */}
           <div className="animate-slide-in-left">
-            <div className="bg-white rounded-3xl p-8 shadow-2xl">
+            <div className="bg-white rounded-3xl p-5 sm:p-8 shadow-2xl">
               <h3 className="text-2xl font-playfair font-bold text-chef-charcoal mb-6 text-center">
                 Come contattarmi
               </h3>
@@ -148,14 +148,14 @@ export const CTASection = () => {
                         : 'bg-white border-gray-200 hover:border-chef-olive/50'
                     }`}
                   >
-                    <CardContent className="p-6">
+                    <CardContent className="p-4 sm:p-6">
                       <div className="flex items-center space-x-4">
                         <div className={`p-3 rounded-lg ${
                           method.primary ? 'bg-chef-olive text-white' : 'bg-chef-olive/10 text-chef-olive'
                         }`}>
                           {method.icon}
                         </div>
-                        <div className="flex-1">
+                        <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
                             <div>
                               <h4 className="font-semibold text-chef-charcoal">
@@ -169,7 +169,7 @@ export const CTASection = () => {
                               <p className="text-chef-charcoal/60 text-sm">{method.subtitle}</p>
                             </div>
                           </div>
-                          <p className="text-chef-olive font-medium mt-1">{method.contact}</p>
+                          <p className="text-chef-olive font-medium mt-1 break-words">{method.contact}</p>
                         </div>
                       </div>
                     </CardContent>

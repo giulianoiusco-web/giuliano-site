@@ -34,7 +34,7 @@ export const HeroSection = () => {
             <div>
               <h1 className="text-3xl sm:text-3xl md:text-4xl lg:text-5xl font-playfair font-bold leading-tight mb-6">
                 Trasforma le urgenze di ogni giorno in 
-                <span className="text-chef-olive drop-shadow-lg"> successi concreti</span>
+                <span className="text-chef-olive-chiaro drop-shadow-lg"> successi concreti</span>
               </h1>
               
               <p className="text-xl sm:text-lg md:text-xl text-gray-200 leading-relaxed">
@@ -46,15 +46,15 @@ export const HeroSection = () => {
             {/* Stats */}
             <div className="grid grid-cols-3 gap-4 md:gap-6">
               <div className="text-center">
-                <div className="text-2xl md:text-3xl font-bold text-chef-olive">15</div>
+                <div className="text-2xl md:text-3xl font-bold text-chef-olive-chiaro">15</div>
                 <div className="text-xs md:text-sm text-gray-300">Anni di esperienza</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl md:text-3xl font-bold text-chef-olive">5</div>
+                <div className="text-2xl md:text-3xl font-bold text-chef-olive-chiaro">5</div>
                 <div className="text-xs md:text-sm text-gray-300">Paesi in cui ho lavorato</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl md:text-3xl font-bold text-chef-olive">15+</div>
+                <div className="text-2xl md:text-3xl font-bold text-chef-olive-chiaro">15+</div>
                 <div className="text-xs md:text-sm text-gray-300">Corsi e certificazioni</div>
               </div>
             </div>
@@ -95,7 +95,7 @@ export const HeroSection = () => {
                   <span className="text-white">Supporto extra per eventi, catering o nei momenti di picco</span>
                 </div>
                 <div className="flex items-center space-x-3">
-                  <Users className="h-6 w-6 text-chef-olive" />
+                  <Users className="h-6 w-6 text-chef-olive-chiaro" />
                   <span className="text-white">Un menu più strategico, efficace e profittevole</span>
                 </div>
                 <div className="flex items-center space-x-3">

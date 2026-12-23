@@ -79,7 +79,7 @@ export const ProjectsSection = () => {
                   <h3 className="text-2xl md:text-3xl font-playfair font-bold text-white">{p.title}</h3>
                   <span className="text-xs bg-chef-terracotta text-white px-3 py-1 rounded-full">{p.status}</span>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-chef-olive mb-4">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-chef-olive-chiaro mb-4">
                   <span className="flex items-center gap-2"><MapPin className="h-4 w-4" />{p.place}</span>
                   <span className="flex items-center gap-2"><Calendar className="h-4 w-4" />{p.period}</span>
                 </div>
@@ -96,17 +96,17 @@ export const ProjectsSection = () => {
 
         <div className="mt-16">
           <h3 className="text-2xl md:text-3xl font-playfair font-bold text-white mb-6 flex items-center gap-3">
-            <ChefHat className="h-7 w-7 text-chef-olive" /> Formazione e cooking class
+            <ChefHat className="h-7 w-7 text-chef-olive-chiaro" /> Formazione e cooking class
           </h3>
           <div className="grid md:grid-cols-2 gap-6">
             {teaching.map((t) => (
               <Card key={t.title} className="bg-white/10 backdrop-blur-md border-white/20">
                 <CardContent className="p-6">
                   <div className="flex items-start gap-4">
-                    <div className="text-chef-olive mt-1">{t.icon}</div>
+                    <div className="text-chef-olive-chiaro mt-1">{t.icon}</div>
                     <div>
                       <h4 className="text-xl font-semibold text-white mb-1">{t.title}</h4>
-                      <p className="text-chef-olive text-sm mb-2">{t.place}</p>
+                      <p className="text-chef-olive-chiaro text-sm mb-2">{t.place}</p>
                       <p className="text-gray-300 leading-relaxed">{t.description}</p>
                     </div>
                   </div>

@@ -13,7 +13,7 @@ export const Footer = () => {
           {/* Brand */}
           <div className="md:col-span-2">
             <div className="flex items-center space-x-2 mb-4">
-              <ChefHat className="h-8 w-8 text-chef-olive" />
+              <ChefHat className="h-8 w-8 text-chef-olive-chiaro" />
               <span className="text-2xl font-playfair font-bold text-white">
                 SOS Cucina
               </span>
@@ -29,7 +29,7 @@ export const Footer = () => {
                 href="https://www.instagram.com/_soscucina_/" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="text-gray-400 hover:text-chef-olive transition-colors"
+                className="text-gray-400 hover:text-chef-olive-chiaro transition-colors"
               >
                 <Instagram className="h-6 w-6" />
               </a>
@@ -38,19 +38,19 @@ export const Footer = () => {
                 target="_blank" 
                 rel="noopener noreferrer"
                 aria-label="Pagina LinkedIn di SOS Cucina"
-                className="text-gray-400 hover:text-chef-olive transition-colors"
+                className="text-gray-400 hover:text-chef-olive-chiaro transition-colors"
               >
                 <Linkedin className="h-6 w-6" />
               </a>
               <a 
                 href="mailto:giuliano.iusco@gmail.com"
-                className="text-gray-400 hover:text-chef-olive transition-colors"
+                className="text-gray-400 hover:text-chef-olive-chiaro transition-colors"
               >
                 <Mail className="h-6 w-6" />
               </a>
               <a 
                 href="tel:+393492169864"
-                className="text-gray-400 hover:text-chef-olive transition-colors"
+                className="text-gray-400 hover:text-chef-olive-chiaro transition-colors"
               >
                 <Phone className="h-6 w-6" />
               </a>
@@ -61,9 +61,9 @@ export const Footer = () => {
           <div>
             <h4 className="text-white font-semibold mb-4">Servizi</h4>
             <ul className="space-y-2 text-gray-300">
-              <li><a href="/#services" className="hover:text-chef-olive transition-colors">Menu Engineering</a></li>
-              <li><a href="/#services" className="hover:text-chef-olive transition-colors">Consulenza Operativa</a></li>
-              <li><a href="/#services" className="hover:text-chef-olive transition-colors">Team Training</a></li>
+              <li><a href="/#services" className="hover:text-chef-olive-chiaro transition-colors">Menu Engineering</a></li>
+              <li><a href="/#services" className="hover:text-chef-olive-chiaro transition-colors">Consulenza Operativa</a></li>
+              <li><a href="/#services" className="hover:text-chef-olive-chiaro transition-colors">Team Training</a></li>
             </ul>
           </div>
 
@@ -73,19 +73,19 @@ export const Footer = () => {
             <div className="space-y-3 text-gray-300">
               <div>
                 <div className="text-sm text-gray-400">Telefono</div>
-                <a href="tel:+393492169864" className="hover:text-chef-olive transition-colors">
+                <a href="tel:+393492169864" className="hover:text-chef-olive-chiaro transition-colors">
                   +39 349 216 9864
                 </a>
               </div>
               <div>
                 <div className="text-sm text-gray-400">Email</div>
-                <a href="mailto:giuliano.iusco@gmail.com" className="hover:text-chef-olive transition-colors">
+                <a href="mailto:giuliano.iusco@gmail.com" className="hover:text-chef-olive-chiaro transition-colors">
                   giuliano.iusco@gmail.com
                 </a>
               </div>
               <div>
                 <div className="text-sm text-gray-400">WhatsApp</div>
-                <a href="https://wa.me/393492169864" target="_blank" rel="noopener noreferrer" className="hover:text-chef-olive transition-colors">
+                <a href="https://wa.me/393492169864" target="_blank" rel="noopener noreferrer" className="hover:text-chef-olive-chiaro transition-colors">
                   Invia messaggio
                 </a>
               </div>
@@ -102,12 +102,12 @@ export const Footer = () => {
               {siteInfo.sedeLegale ? ` · ${siteInfo.sedeLegale}` : ''}. Tutti i diritti riservati.
             </div>
             <div className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-gray-400">
-              <Link to="/formazione" className="hover:text-chef-olive transition-colors">Formazione e certificazioni</Link>
-              <Link to="/media" className="hover:text-chef-olive transition-colors">Media</Link>
-              <Link to="/articoli" className="hover:text-chef-olive transition-colors">Articoli</Link>
-              <Link to="/calcolatore-food-cost" className="hover:text-chef-olive transition-colors">Calcolatore food cost</Link>
-              <Link to="/test-cucina" className="hover:text-chef-olive transition-colors">Test della cucina</Link>
-              <Link to="/privacy" className="hover:text-chef-olive transition-colors">Privacy e cookie</Link>
+              <Link to="/formazione" className="hover:text-chef-olive-chiaro transition-colors">Formazione e certificazioni</Link>
+              <Link to="/media" className="hover:text-chef-olive-chiaro transition-colors">Media</Link>
+              <Link to="/articoli" className="hover:text-chef-olive-chiaro transition-colors">Articoli</Link>
+              <Link to="/calcolatore-food-cost" className="hover:text-chef-olive-chiaro transition-colors">Calcolatore food cost</Link>
+              <Link to="/test-cucina" className="hover:text-chef-olive-chiaro transition-colors">Test della cucina</Link>
+              <Link to="/privacy" className="hover:text-chef-olive-chiaro transition-colors">Privacy e cookie</Link>
             </div>
           </div>
         </div>

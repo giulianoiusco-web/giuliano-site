@@ -70,7 +70,7 @@ export const CTASection = () => {
           <div className="animate-fade-in">
             <h2 className="text-4xl md:text-5xl font-playfair font-bold text-white mb-6">
               Iniziamo insieme il tuo
-              <span className="text-chef-olive"> percorso di successo</span>
+              <span className="text-chef-olive-chiaro"> percorso di successo</span>
             </h2>
             
             <p className="text-xl text-gray-300 mb-8 leading-relaxed">
@@ -81,7 +81,7 @@ export const CTASection = () => {
             <div className="space-y-4 mb-8">
               {benefits.map((benefit, index) => (
                 <div key={index} className="flex items-center space-x-3">
-                  <CheckCircle className="h-5 w-5 text-chef-olive flex-shrink-0" />
+                  <CheckCircle className="h-5 w-5 text-chef-olive-chiaro flex-shrink-0" />
                   <span className="text-gray-200">{benefit}</span>
                 </div>
               ))}
@@ -92,7 +92,7 @@ export const CTASection = () => {
               <Card className="bg-white/10 backdrop-blur-md border-white/20">
                 <CardContent className="p-4">
                   <div className="flex items-center space-x-3">
-                    <MapPin className="h-5 w-5 text-chef-olive" />
+                    <MapPin className="h-5 w-5 text-chef-olive-chiaro" />
                     <div>
                       <div className="text-white font-medium">Zona operativa</div>
                       <div className="text-gray-300 text-sm">Puglia + consulenze remote</div>
@@ -104,7 +104,7 @@ export const CTASection = () => {
               <Card className="bg-white/10 backdrop-blur-md border-white/20">
                 <CardContent className="p-4">
                   <div className="flex items-center space-x-3">
-                    <Clock className="h-5 w-5 text-chef-olive" />
+                    <Clock className="h-5 w-5 text-chef-olive-chiaro" />
                     <div>
                       <div className="text-white font-medium">Disponibilità</div>
                       <div className="text-gray-300 text-sm">Lun-Ven 9:00-18:00</div>

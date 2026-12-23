@@ -87,6 +87,8 @@ export const Navigation = () => {
 
   const solid = isScrolled || !onHome;
 
+  const voce = solid || isMobileMenuOpen ? 'text-chef-olive' : 'text-chef-olive-chiaro';
+
   return (
     <nav ref={navRef} className={`fixed top-0 w-full z-50 transition-all duration-300 ${
       solid || isMobileMenuOpen ? 'bg-[#F8F6F0] shadow-lg' : 'bg-transparent'
@@ -98,7 +100,7 @@ export const Navigation = () => {
             <div className="h-7 w-7 md:h-8 md:w-8 object-fill">
               <img src='/logo-svg.svg' alt=''/>
             </div>
-            <span className="text-lg md:text-xl font-playfair font-bold text-chef-olive">
+            <span className={`text-lg md:text-xl font-playfair font-bold ${voce}`}>
               SOS Cucina
             </span>
           </button>
@@ -109,7 +111,7 @@ export const Navigation = () => {
               <button
                 key={s.id}
                 onClick={() => goToSection(s.id)}
-                className="text-chef-olive hover:text-chef-terracotta transition-colors"
+                className={`${voce} hover:text-chef-terracotta transition-colors`}
               >
                 {s.label}
               </button>
@@ -117,7 +119,7 @@ export const Navigation = () => {
             <div className="relative" ref={resourcesRef}>
               <button
                 onClick={() => setIsResourcesOpen(!isResourcesOpen)}
-                className="text-chef-olive hover:text-chef-terracotta transition-colors"
+                className={`${voce} hover:text-chef-terracotta transition-colors`}
                 aria-expanded={isResourcesOpen}
               >
                 Risorse
@@ -144,7 +146,7 @@ export const Navigation = () => {
             </div>
             <button
               onClick={() => goToSection('contact')}
-              className="text-chef-olive hover:text-chef-terracotta transition-colors"
+              className={`${voce} hover:text-chef-terracotta transition-colors`}
             >
               Contatti
             </button>
@@ -164,7 +166,7 @@ export const Navigation = () => {
             {isMobileMenuOpen ? (
               <X className="h-6 w-6 text-chef-charcoal" />
             ) : (
-              <Menu className="h-6 w-6 text-chef-olive" />
+              <Menu className={`h-6 w-6 ${voce}`} />
             )}
           </button>
         </div>

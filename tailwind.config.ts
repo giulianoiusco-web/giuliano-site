@@ -71,7 +71,8 @@ export default {
 				chef: {
 					white: '#FEFEFE',
 					cream: '#F8F6F0',
-					olive: '#8B9A46',
+					olive: '#687531',
+					'olive-chiaro': '#B7C66C',
 					terracotta: '#C65D4F',
 					charcoal: '#2C2C2C',
 					warm: '#F5F2E9'

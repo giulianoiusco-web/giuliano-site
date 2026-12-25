@@ -7,7 +7,7 @@ import { siteInfo } from '@/lib/siteInfo';
 // Testo da sito/privacy_v0.4.md (parte B) con una correzione del 19/12/2026: la posta del dominio è su Aruba, non su Cloudflare.
 // Solo i trattamenti attivi alla pubblicazione (niente moduli, newsletter, acquisti, statistiche).
 // Pubblicazione autorizzata da Giuliano il 19/12/2026 (00_regia/decisioni.md).
-const DATA_AGGIORNAMENTO = "19 dicembre 2026";
+const DATA_AGGIORNAMENTO = "25 dicembre 2026";
 
 const rows: { situazione: string; dati: string; perche: string; base: string; durata: string }[] = [
   {
@@ -113,8 +113,8 @@ const Privacy = () => {
             </table>
           </div>
           <p>
-            La prenotazione del check-up passa da <strong>Google Calendar</strong>: il pulsante «Prenota il check-up gratuito» apre una pagina di Google,
-            fuori da questo sito, con la sua informativa. I dati che inserisci lì mi arrivano nel mio calendario.
+            La prenotazione del check-up passa da <strong>Google Calendar</strong>: nella pagina «Prenota» il calendario di Google
+            si carica solo se lo chiedi, oppure si apre con un link in una nuova scheda; in entrambi i casi vale l'informativa di Google. I dati che inserisci lì mi arrivano nel mio calendario.
           </p>
           <p>
             Il mio interesse, quando ti scrivo per primo, è sviluppare contatti commerciali pertinenti al tuo lavoro. La valutazione con cui ho
@@ -175,11 +175,18 @@ const Privacy = () => {
             <a className={LINK} href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer">www.garanteprivacy.it</a>.
           </p>
 
-          <h2 className={H2}>7. Cookie</h2>
+          <h2 className={H2}>7. Cookie e memoria del dispositivo</h2>
           <p>
-            Questo sito non usa cookie, né strumenti di analisi o di profilazione, né contenuti incorporati da altri siti. Per questo non trovi
-            il banner dei cookie. Il calendario per prenotare è un link: aprendolo passi a una pagina di Google, con la sua informativa e i suoi
+            Questo sito non usa cookie di profilazione né strumenti di analisi: per questo non trovi il banner dei cookie. Il calendario di
+            Google per prenotare si carica solo se lo chiedi; da quel momento, o se apri il link, valgono l'informativa di Google e i suoi
             eventuali cookie.
+          </p>
+          <p>
+            L'app food cost, in versione di prova, salva sul tuo dispositivo, nella memoria del browser, quello che inserisci e i file che
+            servono per usarla senza rete. Serve solo a farla funzionare: quei dati non vengono inviati a me né ad altri e io non li vedo.
+            Restano finché non li cancelli dall'app o dal browser; se li cancelli o cambi dispositivo senza una copia, non posso
+            recuperarli. Aprire l'app comporta i normali dati tecnici di visita (punto 2). Se mi mandi una copia o una schermata, la tratto
+            come un messaggio che mi scrivi.
           </p>
 
           <h2 className={H2}>8. Link ad altri siti</h2>

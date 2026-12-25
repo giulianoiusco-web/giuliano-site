@@ -102,6 +102,7 @@ export const Footer = () => {
               {siteInfo.sedeLegale ? ` · ${siteInfo.sedeLegale}` : ''}. Tutti i diritti riservati.
             </div>
             <div className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-gray-400">
+              <Link to="/strumenti" className="hover:text-chef-olive-chiaro transition-colors">Strumenti</Link>
               <Link to="/formazione" className="hover:text-chef-olive-chiaro transition-colors">Formazione e certificazioni</Link>
               <Link to="/media" className="hover:text-chef-olive-chiaro transition-colors">Media</Link>
               <Link to="/articoli" className="hover:text-chef-olive-chiaro transition-colors">Articoli</Link>

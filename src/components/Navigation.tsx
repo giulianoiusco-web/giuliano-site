@@ -127,6 +127,7 @@ export const Navigation = () => {
               {isResourcesOpen && (
                 <div className="absolute right-0 top-full mt-3 w-72 whitespace-normal bg-[#F8F6F0] shadow-lg rounded-md border border-chef-olive/20 py-2 z-50">
                   {[
+                    { label: 'Strumenti per la cucina', path: '/strumenti' },
                     { label: 'Formazione', path: '/formazione' },
                     { label: 'Media', path: '/media' },
                     { label: 'Articoli', path: '/articoli' },
@@ -184,6 +185,12 @@ export const Navigation = () => {
                   {s.label}
                 </button>
               ))}
+              <button
+                onClick={() => goToPage('/strumenti')}
+                className="block w-full text-left text-chef-charcoal hover:text-chef-olive transition-colors"
+              >
+                Strumenti per la cucina
+              </button>
               <button
                 onClick={() => goToPage('/formazione')}
                 className="block w-full text-left text-chef-charcoal hover:text-chef-olive transition-colors"

@@ -33,8 +33,8 @@ export const HeroSection = () => {
           <div className="text-white animate-fade-in space-y-6 md:space-y-8">
             <div>
               <h1 className="text-3xl sm:text-3xl md:text-4xl lg:text-5xl font-playfair font-bold leading-tight mb-6">
-                Trasforma le urgenze di ogni giorno in 
-                <span className="text-chef-olive-chiaro drop-shadow-lg"> successi concreti</span>
+                Mettiamo ordine nella tua cucina,
+                <span className="text-chef-olive-chiaro drop-shadow-lg"> dai conti al servizio</span>
               </h1>
               
               <p className="text-xl sm:text-lg md:text-xl text-gray-200 leading-relaxed">

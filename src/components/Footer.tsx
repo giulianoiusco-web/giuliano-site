@@ -20,7 +20,7 @@ export const Footer = () => {
             </div>
             <p className="text-gray-300 leading-relaxed mb-6 max-w-md">
               Consulenza culinaria professionale per ristoranti, hotel e catering. 
-              Trasformiamo le sfide quotidiane in successi concreti, con metodo e passione.
+              Ordine nei conti, nel menu e nel lavoro di tutti i giorni.
             </p>
             
             {/* Social Links */}

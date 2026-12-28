@@ -7,7 +7,7 @@ const projects = [
     title: "Walden Laboratorio Urbano",
     place: "Bari",
     period: "Consulenza conclusa",
-    status: "Sistema adottato e in uso",
+    status: "Sistema adottato",
     description:
       "Locale con vincoli tecnici, senza fuochi tradizionali. Ho analizzato le possibilità operative, ideato il menù e progettato un sistema produttivo basato sulla cottura a bassa temperatura (CBT), con manuale operativo, flussi di lavoro e formazione del personale.",
     tags: ["Menu engineering", "Sistema CBT", "Manuale operativo", "Flussi di lavoro", "Formazione"],

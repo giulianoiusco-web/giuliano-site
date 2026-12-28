@@ -151,7 +151,7 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
 </div></header>
 
 <main class="in">
-  <p class="avv ar" id="noSalva" role="alert" hidden>Questo browser non sta salvando i dati: quello che inserisci si perde quando chiudi. Prova con un altro browser, o esci dalla navigazione in incognito.</p>
+  <p class="avv ar" id="noSalva" role="alert" hidden>Questo browser non sta salvando i dati: quello che inserisci si perde quando chiudi. La memoria è piena, oppure sei in navigazione in incognito. <button type="button" data-az="backup" style="margin-top:8px">Salva subito una copia</button></p>
   <p class="avv ar" id="noLeggo" role="alert" hidden>I dati salvati su questo dispositivo non si leggevano più e l'app è ripartita vuota. Ne ho tenuta una copia: prima di inserire altro, ripristina la tua ultima copia di sicurezza da «Dati».</p>
 
   <section id="v-home">
@@ -201,7 +201,7 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
       <p id="statoBackup"></p>
       <div class="az"><button class="pri" data-az="backup">Salva una copia</button><button data-az="condividi" id="bCondividi" hidden>Condividi la copia</button><button data-az="ripristina">Ripristina da una copia</button></div>
       <input type="file" id="fileRip" accept=".json,application/json" hidden>
-      <p class="nota">La copia è un file che resta a te: salvalo fuori dal telefono (Drive, email a te stesso). Senza copia, se cancelli i dati del browser o perdi il telefono, i dati spariscono.</p>
+      <p class="nota">La copia è un file che resta a te: salvalo fuori dal telefono (Drive, email a te stesso). L'app ti ricorda di rifarla dopo 20 modifiche o 7 giorni. Senza copia, se cancelli i dati del browser o perdi il telefono, i dati spariscono.</p>
     </div>
     <div class="card" id="boxCodice" hidden>
       <h3>Versione gratuita e codice</h3>
@@ -230,7 +230,7 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
     </div>
     <div class="card">
       <h3>Menu di esempio</h3>
-      <p>Dieci piatti inventati per vedere come si leggono i conti. Sono segnati «ESEMPIO» e non si mescolano ai tuoi.</p>
+      <p>Dieci piatti inventati per vedere come si leggono i conti. Sono segnati «ESEMPIO» e non entrano nei conti dei tuoi piatti.</p>
       <div class="az"><button type="button" id="bEsempio" data-az="esempio">Prova con un menu di esempio</button><button type="button" class="via" id="bViaEs" data-az="viaEsempio">Togli l'esempio</button></div>
     </div>
     <div class="card">
@@ -290,12 +290,13 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
     <div class="card"><h3>3. Leggi il risultato</h3>
       <p>Scrivi il prezzo in menu: compaiono costo a porzione, food cost e margine. Se un numero ti sorprende, controlla prima unità e dosi: per esempio 100 kg al posto di 100 g.</p></div>
     <div class="card"><h3>4. Metti al sicuro</h3>
-      <p>Dopo il primo piatto salva una copia da «Dati». Poi rifalla quando hai lavorato parecchio.</p></div>
+      <p>Dopo il primo piatto salva una copia da «Dati». Poi te lo ricorda l'app, dopo 20 modifiche o 7 giorni.</p></div>
     <div class="card"><h3>5. Tienila viva</h3>
       <p>Quando arriva una fattura apri «Ingredienti» e premi «Aggiorna i prezzi dalla fattura»: tutti i piatti si ricalcolano. Una volta al mese scrivi le porzioni vendute e guarda «Sulle vendite».</p></div>
-    <div class="card"><h3>Vuoi parlarne con Giuliano?</h3>
-      <p>Il check-up di 15 minuti è gratuito, in video o al telefono.</p>
-      <p style="margin-bottom:0"><a href="https://soscucina.it/prenota" target="_blank" rel="noopener" style="color:var(--testo);font-weight:600">Prenota il check-up</a>, oppure scrivi a <a href="mailto:info@soscucina.it" style="color:var(--testo);font-weight:600">info@soscucina.it</a>.</p></div>
+    <div class="card"><h3>Non ti torna un conto?</h3>
+      <p>L'app è di Giuliano Iusco, SOS Cucina, Bari. Per domande o errori scrivi a <a href="mailto:info@soscucina.it" style="color:var(--testo);font-weight:600">info@soscucina.it</a>.</p>
+      <p>Se vuoi parlarne, il check-up di 15 minuti è gratuito, in video o al telefono.</p>
+      <p style="margin-bottom:0"><a href="https://soscucina.it/prenota" target="_blank" rel="noopener" style="color:var(--testo);font-weight:600">Prenota il check-up</a></p></div>
   </section>
 
   <section id="v-porta" class="info" hidden>
@@ -358,6 +359,7 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
     </div></details>
     <div id="usato"></div>
     <div id="storia"></div>
+    <button type="button" id="cambiaCon" hidden>Sostituisci con un altro ingrediente</button>
     <button type="button" class="via" id="elimina" hidden>Elimina ingrediente</button>
   </div>
   <div class="pie"><p class="err" id="errI" role="alert" hidden></p><div class="pieriga"><div><div id="ris" aria-live="polite"></div><small id="pieAll" class="ar" hidden></small></div><button class="pri">Salva</button></div></div></form></dialog>
@@ -374,6 +376,7 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
     <div><label for="rnome">Nome</label><input id="rnome" autocomplete="off" maxlength="80" placeholder="Es. penne al pomodoro"></div>
     <fieldset><legend class="lab">Che cos'è</legend><div class="seg">
       <label><input type="radio" name="rtipo" value="piatto" checked><span>Piatto</span></label><label><input type="radio" name="rtipo" value="sub"><span>Prep base</span></label></div>
+      <p class="aiuto">Prep base: una salsa, un fondo o un impasto che fai tu e usi nei piatti.</p>
       <p class="aiuto" id="aiTipo"></p></fieldset>
     <div id="boxPorz"><label for="rporz">Porzioni <i>(per quante scriverai le dosi)</i></label><input id="rporz" inputmode="decimal" autocomplete="off" placeholder="Es. 4"></div>
     <div id="boxResa" hidden><div class="due"><div><label for="rresa">Quanta ne esce</label><input id="rresa" inputmode="decimal" autocomplete="off" placeholder="Es. 2"></div>
@@ -384,7 +387,7 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
   </div></form></dialog>
 
 <dialog id="dRiga" aria-labelledby="tRiga"><form id="fRiga" novalidate>
-  <div class="dt"><h2 id="tRiga">Aggiungi un ingrediente</h2><button type="button" data-chiudi>Fatto</button></div>
+  <div class="dt"><h2 id="tRiga">Aggiungi un ingrediente</h2><button type="button" id="rigaFine">Fatto</button></div>
   <div class="dc">
     <p id="rigaFatto" role="status"></p>
     <div id="rigaCerca">
@@ -445,6 +448,7 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
     <div><span class="lab">Cosa contiene</span><div class="opz"><label><input type="radio" name="itipo" value="ing"> Ingredienti con i prezzi</label><label><input type="radio" name="itipo" value="ric"> Ricette con le dosi</label></div></div>
     <div id="impCol" style="display:grid;gap:12px"></div>
     <div id="impAnte"></div>
+    <div id="impAbb"></div>
     <div class="avv" id="impEsito" style="margin:0" role="status"></div>
     <button class="pri" id="impVai">Importa</button>
   </div></form></dialog>

@@ -19,7 +19,7 @@ const SCHERMATE = [
 ];
 
 const FA = [
-  'Calcola il costo a porzione, con scarti, prep base e piccole aggiunte.',
+  'Calcola il costo a porzione, con scarti, prep base ed extra (sale, un filo d’olio).',
   'Dal prezzo in menu toglie l\'IVA e ricava food cost e margine.',
   'Aggiorni un prezzo e tutti i piatti si ricalcolano.',
   'Calcola il food cost tenendo conto di quante porzioni vendi.',
@@ -196,7 +196,7 @@ const AppFoodCost = () => {
 
         <div className="flex max-w-4xl flex-col gap-4 rounded-2xl bg-[#F8F6F0] p-6 md:flex-row md:items-center md:justify-between">
           <p className="text-chef-charcoal/80">
-            <strong className="text-chef-charcoal">Preferisci guardare i conti insieme?</strong> Il check-up di 15 minuti con Giuliano è gratuito, online o
+            <strong className="text-chef-charcoal">Preferisci guardare i conti insieme?</strong> Il check-up di 15 minuti con Giuliano è gratuito, in video o
             al telefono.
           </p>
           <Link to="/prenota" className={`${PULSANTE} shrink-0`}>

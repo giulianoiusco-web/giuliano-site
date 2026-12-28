@@ -199,7 +199,7 @@ const Calcolatore = () => {
                     <button
                       type="button"
                       aria-label={`Togli l'ingrediente ${i + 1}`}
-                      className="shrink-0 rounded-lg p-2 text-chef-charcoal/60 hover:text-red-700"
+                      className="shrink-0 rounded-lg p-2 text-chef-charcoal/70 hover:text-red-700"
                       onClick={() => setRighe((rs) => (rs.length > 1 ? rs.filter((y) => y.id !== x.id) : [nuovaRiga()]))}
                     >
                       <Trash2 className="h-5 w-5" />
@@ -240,7 +240,7 @@ const Calcolatore = () => {
               <label className="block">
                 <span className="block text-sm font-semibold text-chef-charcoal mb-1">Varie: sale, olio di cottura, spezie (%)</span>
                 <input className={campo} inputMode="decimal" value={varie} onChange={(e) => setVarie(e.target.value)} />
-                <span className="block text-xs text-chef-charcoal/60 mt-1">Quello che non pesi: di solito tra il 3 e il 7%.</span>
+                <span className="block text-xs text-chef-charcoal/70 mt-1">Quello che non pesi: di solito tra il 3 e il 7%.</span>
               </label>
               <label className="block">
                 <span className="block text-sm font-semibold text-chef-charcoal mb-1">Prezzo in menu (IVA inclusa, €)</span>
@@ -249,12 +249,12 @@ const Calcolatore = () => {
               <label className="block">
                 <span className="block text-sm font-semibold text-chef-charcoal mb-1">IVA (%)</span>
                 <input className={campo} inputMode="decimal" value={iva} onChange={(e) => setIva(e.target.value)} />
-                <span className="block text-xs text-chef-charcoal/60 mt-1">Per la somministrazione di cibi e bevande è di solito il 10%.</span>
+                <span className="block text-xs text-chef-charcoal/70 mt-1">Per la somministrazione di cibi e bevande è di solito il 10%.</span>
               </label>
               <label className="block">
                 <span className="block text-sm font-semibold text-chef-charcoal mb-1">Food cost che vuoi ottenere (%)</span>
                 <input className={campo} inputMode="decimal" value={obiettivo} onChange={(e) => setObiettivo(e.target.value)} />
-                <span className="block text-xs text-chef-charcoal/60 mt-1">Dipende dal locale e dal piatto: scegli il tuo riferimento.</span>
+                <span className="block text-xs text-chef-charcoal/70 mt-1">Dipende dal locale e dal piatto: scegli il tuo riferimento.</span>
               </label>
             </div>
           </section>
@@ -281,7 +281,7 @@ const Calcolatore = () => {
                 <div className="border-t border-chef-olive/15 pt-4">
                   <dt className="text-sm text-chef-charcoal/70">Prezzo in menu per un food cost del {obiettivo || 0}%</dt>
                   <dd className="text-xl font-semibold text-chef-charcoal">{haCosto ? euro(r.consigliato) : '—'}</dd>
-                  <dd className="text-xs text-chef-charcoal/60 mt-1">IVA inclusa, arrotondato ai 50 centesimi.</dd>
+                  <dd className="text-xs text-chef-charcoal/70 mt-1">IVA inclusa, arrotondato ai 50 centesimi.</dd>
                 </div>
               </dl>
               <div className="bg-white px-6 pb-6 flex flex-wrap gap-2">

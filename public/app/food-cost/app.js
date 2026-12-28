@@ -19,6 +19,8 @@ const dt = s => /^\d{4}-\d\d-\d\d$/.test(s || '') ? s.split('-').reverse().join(
 // accetta 1,50 · 1.50 · 1.234,50; testo non valido = NaN
 // «1.500» e «12.500» sono migliaia (in Italia il punto separa le migliaia); «0.500» e «1.5» restano decimali
 const num = s => { s = String(s ?? '').trim().replace(/[€%\s]/g, ''); if (!s) return NaN; const iv = s.lastIndexOf(','), ip = s.lastIndexOf('.'); if (iv >= 0 && ip > iv) { if (!/^\d{1,3}(,\d{3})+\.\d*$/.test(s)) return NaN; s = s.replace(/,/g, ''); } else if (iv >= 0) s = s.replace(/\./g, '').replace(',', '.'); else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); return /^\d*\.?\d+$|^\d+\.$/.test(s) ? parseFloat(s) : NaN; };
+// in chili e litri «1.800» è un chilo e otto, come sulla bilancia: non milleottocento chili
+const numUn = (s, un) => (un === 'kg' || un === 'l') && /^\s*\d{1,3}\.\d{3}\s*$/.test(String(s ?? '')) ? parseFloat(s) : num(s);
 const it = (n, min = 2, max = 2) => n.toLocaleString('it-IT', { minimumFractionDigits: min, maximumFractionDigits: max });
 const campo = n => n == null || isNaN(n) ? '' : String(n).replace('.', ',');
 const eur = n => n == null || !isFinite(n) ? '–' : it(n, 2, n > 0 && n < .1 ? 3 : 2) + ' €';
@@ -39,6 +41,8 @@ const TIPI = ['Ortofrutta', 'Carne', 'Salumi', 'Pesce', 'Latticini e uova', 'Pas
 const allOk = a => !!a && (['nc', 'nessuno'].includes(a.stato) || a.stato === 'si' && Array.isArray(a.lista) && a.lista.length > 0 && a.lista.every(c => ALLERGENI.some(z => z.c === c)));
 const firmaAll = a => a.stato + '|' + [...(a.lista || [])].sort().map(c => c + ':' + [...((a.tipi || {})[c] || [])].sort()).join(',');
 function avvisaEsempio() { const n = S.meta.esAvviso; if (!n) return; delete S.meta.esAvviso; salva(false); toast((n === 1 ? 'Un ingrediente' : n + ' ingredienti') + ' del vecchio esempio avevano allergeni inventati: ora sono «da compilare». Se li usi davvero, leggi l\'etichetta.', () => {}, 'Ho capito'); }
+// «(esempio)» segna le voci inventate, che non entrano nei conti e si cancellano insieme: a mano non si può scrivere
+const nomeRis = (n, prima) => es({ nome: n }) && !(prima && es(prima)) ? '«(esempio)» è riservato al menu di esempio: usa un altro nome.' : '';
 function migra(x) {
   // i dati possono arrivare da un file di ripristino: si tengono solo le voci ben fatte e i valori del tipo giusto
   const voci = (L, ok) => (Array.isArray(L) ? L : []).filter(o => o && typeof o === 'object' && typeof o.nome === 'string' && o.nome.trim() && (!ok || ok(o)));
@@ -70,7 +74,7 @@ function migra(x) {
     for (const i of x.ing) if (F.includes(String(i.forn)) && i.all.stato !== 'nc') { i.all = { stato: 'nc' }; n++; }
     x.meta.esPulito = true; if (n) x.meta.esAvviso = n;
   }
-  for (const r of x.ric) { r.id = String(r.id || nid()); r.righe = (Array.isArray(r.righe) ? r.righe : []).filter(y => y && typeof y === 'object'); for (const y of r.righe) { y.id = String(y.id || nid()); y.un = String(y.un || ''); if (y.ref != null) y.ref = String(y.ref); } if (r.tipo !== 'sub') r.tipo = 'piatto'; r.vendute = r.tipo === 'piatto' && r.vendute != null && r.vendute !== '' && +r.vendute >= 0 && isFinite(+r.vendute) ? Math.min(Math.round(+r.vendute), 1e6) : null; if (r.resa && !UN.includes(r.resa.un)) r.resa.un = 'kg'; }
+  for (const r of x.ric) { r.id = String(r.id || nid()); if (r.rivedi) { const v = r.rivedi, L = Array.isArray(v.t) ? v.t.filter(q => typeof q === 'string').slice(0, 40) : []; if (L.length) r.rivedi = { t: L, costo: !!v.costo, all: !!v.all }; else delete r.rivedi; } r.righe = (Array.isArray(r.righe) ? r.righe : []).filter(y => y && typeof y === 'object'); for (const y of r.righe) { y.id = String(y.id || nid()); y.un = String(y.un || ''); if (y.era != null) y.era = String(y.era).slice(0, 80); if (y.ref != null) y.ref = String(y.ref); } if (r.tipo !== 'sub') r.tipo = 'piatto'; r.vendute = r.tipo === 'piatto' && r.vendute != null && r.vendute !== '' && +r.vendute >= 0 && isFinite(+r.vendute) ? Math.min(Math.round(+r.vendute), 1e6) : null; if (r.resa && !UN.includes(r.resa.un)) r.resa.un = 'kg'; }
   for (const m of x.menu) { m.id = String(m.id || nid()); m.piatti = [...new Set((Array.isArray(m.piatti) ? m.piatti : []).map(String))]; }
   return x;
 }
@@ -82,6 +86,7 @@ let S = migra({}), salvaOk = true, M, illeggibile = false, codVisto = '', sblocc
 function salva(conta) {
   if (conta !== false) { S.meta.mod = (S.meta.mod || 0) + 1; $('tst').hidden = true; sosp = null; } // un «Annulla» vecchio non deve cancellare il lavoro fatto dopo
   try { localStorage.setItem(K, JSON.stringify(S)); salvaOk = true; } catch (e) { salvaOk = false; }
+  nonSalvato = !salvaOk && conta !== false;
   M = motore(S);
   $('noSalva').hidden = salvaOk;
   if (S.meta.codice !== codVisto) controllaCodice();
@@ -94,6 +99,8 @@ const menu = id => { if (id !== TUTTI) return S.menu.find(m => m.id === id); con
 const haEs = () => S.ing.some(es) || S.ric.some(es) || S.menu.some(es), haVeri = () => S.ing.some(i => !es(i)) || S.ric.some(r => !es(r));
 const nomeH = x => es(x) ? esc(senzaEs(x.nome)) + ' <span class="es">ESEMPIO</span>' : esc(x.nome); // html
 // una ricetta tua che usa ancora voci di esempio (anche dentro una prep base): il suo costo è in parte inventato e va detto
+const nomeVia = x => x && x.era ? x.era + ' (eliminato)' : 'Voce eliminata';
+const segnaVia = (tipo, id, nome) => { for (const r of S.ric) for (const y of r.righe) if (y.tipo === tipo && y.ref === id) y.era = nome; };
 const conEs = r => { const n = new Set(), visti = new Set(); (function giu(x) { if (!x || visti.has(x.id)) return; visti.add(x.id); for (const y of x.righe) { const o = y.tipo === 'ing' ? ing(y.ref) : ric(y.ref); if (es(o)) n.add(senzaEs(o.nome)); else if (y.tipo === 'ric') giu(o); } })(r); return es(r) ? [] : [...n]; };
 const PER_ES = 'una settimana inventata', periodoDi = m => es(m) ? PER_ES : S.meta.periodo;
 const nf = id => S.forn.find(f => f.id === id)?.nome || '';
@@ -112,7 +119,8 @@ new MutationObserver(() => { casaToast(); ridaiToast(); }).observe(document.body
 function sbagliato(el) { if (!el || !el.setAttribute || el.type === 'radio') return; el.setAttribute('aria-invalid', 'true'); el.addEventListener('input', () => el.removeAttribute('aria-invalid'), { once: true }); }
 const viaSbagli = f => f.querySelectorAll('[aria-invalid]').forEach(e => e.removeAttribute('aria-invalid'));
 let sospF = null;
-function toast(t, f, et) { sospF = f; sosp = null; casaToast(); const e = $('tst'), b = e.querySelector('button'); e.querySelector('span').textContent = t; b.hidden = !f; b.textContent = et || 'Annulla'; b.onclick = () => { f(); e.hidden = true; }; e.hidden = false; clearTimeout(tT); tT = setTimeout(() => e.hidden = true, f ? 20000 : Math.min(10000, 3500 + 60 * String(t).length)); }
+let nonSalvato = false;
+function toast(t, f, et) { if (nonSalvato) { nonSalvato = false; t = 'Non salvato: la memoria del browser è piena o bloccata. Salva subito una copia.'; f = () => AZ.backup(); et = 'Salva una copia'; } sospF = f; sosp = null; casaToast(); const e = $('tst'), b = e.querySelector('button'); e.querySelector('span').textContent = t; b.hidden = !f; b.textContent = et || 'Annulla'; b.onclick = () => { f(); e.hidden = true; }; e.hidden = false; clearTimeout(tT); tT = setTimeout(() => e.hidden = true, f ? 20000 : Math.min(10000, 3500 + 60 * String(t).length)); }
 // aprendo un modulo l'avviso si chiude, perché coprirebbe i campi; se ha «Annulla» torna quando il modulo si chiude senza aver salvato altro
 const viaToast = () => { const e = $('tst'), b = e.querySelector('button'); if (e.hidden) return; if (!b.hidden) sosp = [e.querySelector('span').textContent, sospF, b.textContent]; e.hidden = true; };
 const ridaiToast = () => { if (!sosp || document.querySelector('dialog[open]')) return; const x = sosp; sosp = null; if ($('tst').hidden) toast(...x); };
@@ -137,11 +145,24 @@ let vista = 'home', curR = null, curM = null, daHome = false, ordM = 'menu';
 function vai(v, id, senzaStoria) {
   salvaProc();
   vista = v; if (v === 'det') curR = id; if (v === 'mdet') curM = id;
-  if (!senzaStoria) { try { history.pushState({ v, id }, ''); } catch (e) { /* in alcune anteprime non si può */ } }
+  if (!senzaStoria) { try { (history.state || {}).d ? history.replaceState({ v, id }, '') : history.pushState({ v, id }, ''); } catch (e) { /* in alcune anteprime non si può */ } }
   disegna(); scrollTo(0, 0);
   if (v === 'det' || v === 'mdet' || v === 'porta' || v === 'guida') { const h = $('v-' + vista).querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
 }
-addEventListener('popstate', e => { const s = e.state || { v: 'home' }; document.querySelectorAll('dialog[open]').forEach(d => d.close()); vai(s.v, s.id, true); });
+// ogni finestra aperta è un passo nella cronologia (d = quante): così il tasto Indietro del telefono chiude la finestra e non esce dall'app
+const pila = []; let tornando = 0;
+new MutationObserver(L => {
+  for (const m of L) { const k = pila.indexOf(m.target); if (m.target.open) { if (k < 0) pila.push(m.target); } else if (k >= 0) pila.splice(k, 1); }
+  const s = history.state || { v: vista }, d = s.d || 0;
+  try { if (pila.length > d) for (let k = d + 1; k <= pila.length; k++) history.pushState({ v: s.v, id: s.id, d: k }, ''); else if (pila.length < d) { tornando++; history.go(pila.length - d); } } catch (e) { /* in alcune anteprime non si può */ }
+}).observe(document.body, { attributes: true, attributeFilter: ['open'], subtree: true });
+addEventListener('popstate', e => {
+  if (tornando) { tornando--; return; }
+  const s = e.state || { v: 'home' }, d = s.d || 0;
+  if (pila.length > d) { for (const g of pila.slice(d).reverse()) { if (g.id === 'dIng') viaBozza(); g.close(); } return; }
+  if (d) return history.back(); // finestra già chiusa: si salta il suo passo
+  vai(s.v, s.id, true);
+});
 function aggConta() {
   const n = S.ric.filter(r => !es(r)).length, m = S.ing.filter(i => !es(i)).length;
   $('conta').textContent = !n && !m && haEs() ? 'Menu di esempio: numeri inventati' : (n || m) ? plur(n, 'ricetta', 'ricette') + ' · ' + plur(m, 'ingrediente', 'ingredienti') : 'SOS Cucina';
@@ -183,6 +204,13 @@ const notaMedia = (g, n) => `<p class="nota">Media su ${g.conPrezzo} di ${plur(n
 const iosWeb = () => aTocco() && 'standalone' in navigator && !navigator.standalone;
 
 /* ---------- codice di sblocco: limita solo i piatti NUOVI oltre quelli gratuiti; copia, ripristino, stampe ed esportazione restano sempre aperti ---------- */
+// nomi che potrebbero essere la stessa cosa («Pelati» e «Pomodori pelati 2,5 kg»): si propongono, non si abbinano mai da soli
+const SCARTA = ['del', 'della', 'dei', 'delle', 'con', 'per', 'tipo', 'fresco', 'fresca', 'freschi', 'fresche'];
+const parole = s => min(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z]+/).filter(w => w.length > 2 && !SCARTA.includes(w)).map(w => w.length > 3 ? w.slice(0, -1) : w);
+function simili(nome, L) {
+  const a = parole(nome); if (!a.length) return [];
+  return L.map(i => { const b = parole(i.nome), c = a.filter(w => b.includes(w)).length; return { i, p: !c || !b.length ? 0 : c === a.length || c === b.length ? 2 + c / b.length : a[0] === b[0] ? 1 + c / b.length : 0 }; }).filter(x => x.p).sort((x, y) => y.p - x.p).slice(0, 6).map(x => x.i);
+}
 const piattiMiei = () => S.ric.filter(r => r.tipo === 'piatto' && !es(r)).length;
 const oltre = k => FCCOD.ATTIVA && !sbloccata && piattiMiei() + k > FCCOD.GRATIS;
 // tra il codice di qui e quello della copia vince quello che sblocca; se qui non ce n'è uno buono, si prova quello della copia
@@ -200,7 +228,7 @@ async function usaCodice() {
   S.meta.codice = codVisto = c; sbloccata = true; e.value = ''; salva(false); disegna(); toast('App sbloccata. Il codice resta anche nella copia di sicurezza.');
 }
 const chiediCodice = prep => chiedi('Hai già ' + FCCOD.GRATIS + ' piatti', '<p style="margin:0 0 8px">Fino a ' + FCCOD.GRATIS + ' piatti l\'app è gratis. Per aggiungerne altri serve il codice di sblocco: si compra una volta sola, senza abbonamento.</p><p style="margin:0">Quello che hai scritto resta tuo: lo modifichi, lo stampi e lo copi quando vuoi.</p>',
-  [prep ? { t: 'Nuova prep base', f: () => { apriRic(); metti('rtipo', 'sub'); formaRic(''); } } : null, { t: 'Come si compra', f: () => window.open(FCCOD.PAGINA, '_blank', 'noopener') }, { t: 'Ho un codice', pri: true, f: () => { vai('dati'); $('codice').focus(); $('boxCodice').scrollIntoView({ block: 'center' }); } }].filter(Boolean));
+  [prep ? { t: 'Nuova prep base', f: () => { apriRic(); metti('rtipo', 'sub'); formaRic(''); } } : null, { t: 'Come si compra', f: () => window.open(FCCOD.PAGINA, '_blank', 'noopener') }, { t: 'Ho un codice', pri: true, f: () => { chiudiTutti(); vai('dati'); $('codice').focus(); $('boxCodice').scrollIntoView({ block: 'center' }); } }].filter(Boolean));
 
 const giorniDa = d => Math.round((new Date(oggi() + 'T00:00:00Z') - new Date(String(d).slice(0, 10) + 'T00:00:00Z')) / 864e5);
 function serveBackup() {
@@ -298,7 +326,7 @@ function vDet() {
        <div style="margin-top:12px"><label for="c-dens">Peso di 1 litro, in kg <i>(solo se la usi sia a peso sia a volume)</i></label><input id="c-dens" data-c="dens" inputmode="decimal" autocomplete="off" value="${campo(r.dens)}"></div>`
     : `<div class="due"><div><label for="c-porzioni">Porzioni</label><input id="c-porzioni" data-c="porzioni" inputmode="decimal" autocomplete="off" value="${campo(r.porzioni)}"></div>
        <div><label for="c-iva">IVA %</label><input id="c-iva" data-c="iva" inputmode="decimal" autocomplete="off" placeholder="${campo(S.imp.iva)}" value="${campo(r.iva)}"></div></div>
-       <div style="margin-top:12px"><div><label for="c-varie">Extra % <i>(sale, olio di cottura, piccole aggiunte; 0 se lo rivendi com'è)</i></label><input id="c-varie" data-c="varie" inputmode="decimal" autocomplete="off" placeholder="${campo(S.imp.varie)}" value="${campo(r.varie)}"></div></div>
+       <div style="margin-top:12px"><div><label for="c-varie">Extra % <i>(sale, un filo d'olio, piccole aggiunte; 0 se lo rivendi com'è)</i></label><input id="c-varie" data-c="varie" inputmode="decimal" autocomplete="off" placeholder="${campo(S.imp.varie)}" value="${campo(r.varie)}"></div></div>
        <div style="margin-top:12px"><label for="c-pesoCotto">Peso cotto di una porzione, in g <i>(facoltativo)</i></label><input id="c-pesoCotto" data-c="pesoCotto" inputmode="decimal" autocomplete="off" value="${campo(r.pesoCotto)}"><p class="aiuto">È un promemoria per chi impiatta: il costo si calcola sulle quantità scritte negli ingredienti, non su questo peso.</p></div>
        <div style="margin-top:12px"><label for="c-vendute">Porzioni vendute <i>(facoltativo)</i></label><input id="c-vendute" data-c="vendute" inputmode="numeric" autocomplete="off" value="${campo(r.vendute)}"><p class="aiuto">In un periodo a tua scelta, lo stesso per tutti i piatti (una settimana, un mese): serve per il food cost sulle vendite, nella Home e nei menu.</p></div>`;
   $('v-det').innerHTML = `<button type="button" class="indietro" data-v="ric">‹ Ricette</button>
@@ -315,7 +343,8 @@ function vDet() {
     <div class="az"><button type="button" data-az="stampaRic">Scheda con i costi</button><button type="button" data-az="stampaCucina">Scheda per la cucina</button><button type="button" data-az="scala">Scala le dosi</button><button type="button" data-az="duplica">Duplica</button><button type="button" class="via" data-az="viaRic">Elimina</button></div>`;
   aggDet();
 }
-function htmlAll(a) {
+const notaExtra = r => r && r.tipo !== 'sub' && (r.varie ?? M.imp.varie) > 0 ? 'Gli extra (sale, un filo d\'olio, piccole aggiunte) non sono in questo elenco: se usi qualcosa che contiene un allergene, aggiungilo tra gli ingredienti.' : '';
+function htmlAll(a, r) {
   if (a.vuota && !a.rotta && !a.senzaRighe.size) return '<p><b>Allergeni non compilati:</b> aggiungi gli ingredienti.</p>';
   let h = '';
   if (!a.completa) h += `<p class="avv ar"><b>Allergeni incompleti:</b> ${esc(motivoAllergeni(a))}.</p>`;
@@ -324,6 +353,7 @@ function htmlAll(a) {
   else h += `<p>${a.completa ? 'Nessuno dei 14 allergeni negli ingredienti, secondo quello che hai dichiarato tu.' : '<b>Allergeni non compilati.</b> Finora non ne risulta nessuno, ma mancano dei dati: non vuol dire «nessuno».'}</p>`;
   if (a.nessuno.size) h += `<p class="nota">Dichiarati da te «nessuno dei 14»: ${[...a.nessuno].map(esc).join(', ')}.</p>`;
   if (a.vecchi.size) h += `<p class="nota"><span class="ar">Verifica più vecchia di 12 mesi:</span> ${[...a.vecchi].map(esc).join(', ')}.</p>`;
+  if (notaExtra(r)) h += `<p class="nota"><b>${esc(notaExtra(r))}</b></p>`;
   return h + `<p class="nota">${esc(AVVISO_ALLERGENI)}</p>`;
 }
 function aggDet() {
@@ -340,19 +370,19 @@ function aggDet() {
     else if (somma > 0 && stessa.length === c.righe.length && c.resaBase > somma * 3) avvResa = `La resa (${qb(c.resaBase, c.fam)}) è più del triplo del peso degli ingredienti (${qb(somma, c.fam)}). Se è giusta così (acqua assorbita o aggiunta), lascia pure.`;
   }
   const ne = conEs(r);
-  $('detErr').innerHTML = (ne.length ? `<p class="avv ar" style="margin:12px 0 0"><b>Conto in parte inventato.</b> Questa ricetta usa ancora voci di esempio: ${ne.map(esc).join(', ')}. Sostituiscile con le tue.</p>` : '') + (avvResa ? `<p class="avv ar" style="margin:12px 0 0"><b>Controlla la resa.</b> ${avvResa}</p>` : '') + (!c.ok ? `<p class="avv ar" style="margin:12px 0 0"><b>Ricetta incompleta:</b> ${esc(c.errori.join('; '))}. Finché manca qualcosa non mostro il costo, per non darti un numero sbagliato.</p>`
+  $('detErr').innerHTML = (r.rivedi ? `<div class="avv ar" style="margin:12px 0 0"><b>Da controllare.</b> ${r.rivedi.t.map(esc).join(' ')}<br><button type="button" data-az="rivisto" style="margin-top:8px">Ho controllato</button></div>` : '') + (ne.length ? `<p class="avv ar" style="margin:12px 0 0"><b>Conto in parte inventato.</b> Questa ricetta usa ancora voci di esempio: ${ne.map(esc).join(', ')}. Sostituiscile con le tue.</p>` : '') + (avvResa ? `<p class="avv ar" style="margin:12px 0 0"><b>Controlla la resa.</b> ${avvResa}</p>` : '') + (!c.ok ? `<p class="avv ar" style="margin:12px 0 0"><b>Ricetta incompleta:</b> ${esc(c.errori.join('; '))}. Finché manca qualcosa non mostro il costo, per non darti un numero sbagliato.</p>`
     : !sub && c.fc == null ? '<p class="nota">Scrivi qui sopra il prezzo in menu: food cost e margine compaiono subito.</p>'
-    : !sub ? `<p class="nota">Il margine è ciò che resta dopo gli ingredienti: non è il guadagno.</p>` + come('ric', `<p class="nota">${(r.varie ?? M.imp.varie) > 0 ? '<b>Costo</b>: ingredienti più extra del ' + it(r.varie ?? M.imp.varie, 0, 2) + '% (sale, olio di cottura, piccole aggiunte). ' : ''}<b>Food cost</b>: quanta parte del prezzo senza IVA va in ingredienti. <b>Margine</b>: quello che resta dopo gli ingredienti, prima di personale, affitto ed energia. Non è il guadagno.</p><p class="nota">Il segno è un cerchio verde fino al ${it(M.imp.target, 0, 1)}%, un triangolo giallo fino al ${it(M.imp.target + M.imp.toll, 0, 1)}%, un quadrato rosso oltre: sono i valori impostati in «Dati», li cambi tu.</p>`) : '');
+    : !sub ? `<p class="nota">Il margine è ciò che resta dopo gli ingredienti: non è il guadagno.</p>` + come('ric', `<p class="nota">${(r.varie ?? M.imp.varie) > 0 ? '<b>Costo</b>: ingredienti più extra del ' + it(r.varie ?? M.imp.varie, 0, 2) + '% (sale, un filo d\'olio, piccole aggiunte). ' : ''}<b>Food cost</b>: quanta parte del prezzo senza IVA va in ingredienti. <b>Margine</b>: quello che resta dopo gli ingredienti, prima di personale, affitto ed energia. Non è il guadagno.</p><p class="nota">Il segno è un cerchio verde fino al ${it(M.imp.target, 0, 1)}%, un triangolo giallo fino al ${it(M.imp.target + M.imp.toll, 0, 1)}%, un quadrato rosso oltre: sono i valori impostati in «Dati», li cambi tu.</p>`) : '');
   $('perQuanto').textContent = !r.righe.length ? '' : sub ? 'Costi per tutta la preparazione.' : r.porzioni > 1 ? 'Costi per tutte le ' + it(r.porzioni, 0, 2) + ' porzioni, non per una.' : '';
   let h = r.righe.map((x, k) => {
     const o = c.righe[k] || {};
-    const dopo = o.err ? ' · ' + esc(o.err) : (x.tipo === 'ing' && o.lordo > o.base + 1e-9 ? ' · da acquistare ' + qb(o.lordo, o.famBase) : '');
-    return `<li><button type="button" data-riga="${esc(x.id)}"><b>${esc(o.nome || 'Voce eliminata')}${x.tipo === 'ric' ? ' <small style="font-weight:400">(prep base)</small>' : ''}</b><span class="p">${o.err ? '–' : eur(o.costo)}</span><small${o.err ? ' class="ko"' : ''}>${qr(x.q, x.un)}${dopo}</small></button></li>`;
+    const dopo = o.err ? ' · ' + esc(o.err) : (x.tipo === 'ing' && o.lordo > o.base + 1e-9 ? ' · da comprare ' + qb(o.lordo, o.famBase) : '');
+    return `<li><button type="button" data-riga="${esc(x.id)}"><b>${esc(o.nome || nomeVia(x))}${x.tipo === 'ric' ? ' <small style="font-weight:400">(prep base)</small>' : ''}</b><span class="p">${o.err ? '–' : eur(o.costo)}</span><small${o.err ? ' class="ko"' : ''}>${qr(x.q, x.un)}${dopo}</small></button></li>`;
   }).join('');
   if (!h) h = '<li class="nota" style="padding:4px 0 12px">Ancora nessun ingrediente: aggiungi il primo.</li>';
   else if (c.ok && !sub) { const varie = r.varie >= 0 && r.varie != null ? r.varie : M.imp.varie; h += `<li class="nota" style="padding:8px 0;margin:0">Ingredienti ${eur(c.totale)} · extra ${it(varie, 0, 2)}%${varie ? ' = ' + eur(c.totale * varie / 100) : ''} · ${it(r.porzioni, 0, 2)} ${r.porzioni === 1 ? 'porzione' : 'porzioni'}</li>`; }
   $('detRighe').innerHTML = h;
-  $('detAll').innerHTML = htmlAll(a);
+  $('detAll').innerHTML = htmlAll(a, r);
   const U = sub ? M.usi('ric', r.id).sort(perNome) : [];
   $('detUsi').innerHTML = U.length ? `<div class="card"><h3>Dove si usa</h3><ul class="righe">${U.map(x => `<li><button type="button" data-r="${esc(x.id)}"><b>${esc(x.nome)}</b></button></li>`).join('')}</ul></div>` : '';
   aggPrezzo();
@@ -390,12 +420,14 @@ $('fRic').addEventListener('submit', e => {
   const nome = $('rnome').value.trim(), tipo = radio('rtipo'); let err = '', porz = null, resa = null;
   if (!nome) err = 'Scrivi il nome.';
   else if (S.ric.some(x => x !== ricMod && uguale(x.nome, nome))) err = '«' + nome + '» c\'è già: usa un altro nome.';
+  else err = nomeRis(nome, ricMod);
   if (tipo === 'piatto') { porz = num($('rporz').value); if (!err && !(porz > 0)) err = 'Scrivi per quante porzioni è la ricetta.'; }
-  else { const t = $('rresa').value.trim(), q = t ? num(t) : null; if (!err && t && !(q > 0)) err = 'La resa non è valida: correggila o lasciala vuota.'; resa = { q, un: $('rresaun').value }; }
+  else { const t = $('rresa').value.trim(), q = t ? numUn(t, $('rresaun').value) : null; if (!err && t && !(q > 0)) err = 'La resa non è valida: correggila o lasciala vuota.'; resa = { q, un: $('rresaun').value }; }
   $('errR').textContent = err; $('errR').hidden = !err; if (err) return;
-  if (tipo === 'piatto' && !es({ nome }) && !(ricMod && ricMod.tipo === 'piatto' && !es(ricMod)) && oltre(1)) { $('dRic').close(); return chiediCodice(); }
+  if (tipo === 'piatto' && !es({ nome }) && !(ricMod && ricMod.tipo === 'piatto' && !es(ricMod)) && oltre(1)) return chiediCodice();
   if (ricMod) {
     const prima = ricMod.tipo; Object.assign(ricMod, { nome, tipo });
+    const pr = ricMod; if (tipo === 'piatto' && prima === 'piatto' && cambiaPorzioni(pr, porz, () => { salva(); disegna(); })) { salva(); $('dRic').close(); disegna(); return; }
     if (tipo === 'piatto') { ricMod.porzioni = porz; if (prima === 'sub' || ricMod.varie == null) ricMod.varie = S.imp.varie; if (ricMod.iva == null) ricMod.iva = S.imp.iva; }
     else { ricMod.resa = resa; ricMod.varie = 0; }
     salva(); $('dRic').close(); disegna(); toast('Salvato: ' + nome);
@@ -406,10 +438,10 @@ $('fRic').addEventListener('submit', e => {
 });
 
 /* righe: aggiungere in fretta */
-let rg = { id: null, sc: null };
+let rg = { id: null, sc: null }, apertaRiga = 0;
 function apriRiga(rigaId) {
   const r = ric(curR); if (!r) return;
-  viaToast(); rg = { id: rigaId, sc: null }; $('errRiga').hidden = true; $('rigaFatto').textContent = '';
+  viaToast(); apertaRiga = Date.now(); rg = { id: rigaId, sc: null }; $('errRiga').hidden = true; $('rigaFatto').textContent = '';
   if (rigaId) { const x = r.righe.find(y => y.id === rigaId); if (!x) return; $('tRiga').textContent = 'Cambia la quantità'; scegli(x.tipo, x.ref, x); }
   else { $('tRiga').textContent = 'Aggiungi un ingrediente'; mostraCerca(); }
   if (!$('dRiga').open) $('dRiga').showModal();
@@ -434,7 +466,7 @@ function listaRiga() {
 function scegli(tipo, ref, x) {
   rg.sc = { tipo, ref }; let nome, un, info;
   if (tipo === 'ing') {
-    const i = ing(ref); if (!i) { if (x) { nome = 'Voce eliminata'; un = [x.un]; info = 'Toglila dalla ricetta e aggiungi l\'ingrediente giusto.'; } else return mostraCerca(); }
+    const i = ing(ref); if (!i) { if (x) { nome = nomeVia(x); un = [x.un]; info = 'Toglila dalla ricetta e aggiungi l\'ingrediente giusto.'; } else return mostraCerca(); }
     else {
       nome = i.nome; un = [...FAM[i.fam].piccole];
       if (i.fam === 'g' && i.dens > 0) un.push('ml', 'l'); if (i.fam === 'ml' && i.dens > 0) un.push('g', 'kg');
@@ -443,7 +475,7 @@ function scegli(tipo, ref, x) {
     }
   } else {
     const s = ric(ref), c = s && M.ricetta(ref);
-    if (!s) { nome = 'Voce eliminata'; un = [x ? x.un : 'g']; info = 'Toglila dalla ricetta.'; }
+    if (!s) { nome = nomeVia(x); un = [x ? x.un : 'g']; info = 'Toglila dalla ricetta.'; }
     else { const f = c.fam || 'g'; nome = s.nome; un = [...FAM[f].piccole.filter(u => u !== 'cl')]; if (s.dens > 0 && f !== 'pz') un.push(...(f === 'g' ? ['ml', 'l'] : ['g', 'kg'])); info = 'Prep base' + (c.costoUnita != null ? ' · ' + eurUn(c.costoUnita, f) : ' · incompleta'); }
   }
   if (x && !un.includes(x.un)) un.push(x.un);
@@ -452,12 +484,13 @@ function scegli(tipo, ref, x) {
   $('rigaLab').innerHTML = tipo === 'ric' ? 'Quantità di prep base <i>(già pronta, come l\'hai pesata nella resa)</i>' : 'Quantità netta <i>(a crudo, già pulita)</i>';
   $('rigaUn').innerHTML = un.map(u => `<option>${esc(u)}</option>`).join('');
   $('rigaQ').value = x ? campo(x.q) : ''; if (x) $('rigaUn').value = x.un;
+  rg.q0 = $('rigaQ').value + $('rigaUn').value;
   $('rigaVia').hidden = !rg.id; $('rigaCambia').hidden = !!rg.id; $('rigaOk').textContent = rg.id ? 'Salva' : 'Aggiungi';
   costoRiga(); setTimeout(() => $('rigaQ').focus(), 40);
 }
 function costoRiga() {
   if (!rg.sc) return;
-  const q = num($('rigaQ').value), un = $('rigaUn').value, { tipo, ref } = rg.sc; let costo = null, extra = ''; const pochi = (un === 'g' || un === 'ml') && q > 0 && q < 10 && (tipo === 'ric' || !Number.isInteger(q));
+  const un = $('rigaUn').value, q = numUn($('rigaQ').value, un), { tipo, ref } = rg.sc; let costo = null, extra = ''; const pochi = (un === 'g' || un === 'ml') && q > 0 && q < 10 && (tipo === 'ric' || !Number.isInteger(q));
   if (q > 0) {
     if (tipo === 'ing') { const i = ing(ref); if (i && !erroreIngrediente(i)) { const b = converti(q, un, i.fam, i.dens, i.pesoPz); if (b != null) { const resa = 100 - scartoDi(i); costo = b * unitario(i.acq) * 100 / resa; if (scartoDi(i)) extra = 'Da acquistare, con lo scarto: ' + qb(b * 100 / resa, i.fam); } } }
     else { const c = M.ricetta(ref), s = ric(ref); if (s && c.ok) { const b = converti(q, un, c.fam, s.dens, null); if (b != null) costo = b * c.costoUnita; } }
@@ -466,13 +499,17 @@ function costoRiga() {
 }
 $('qriga').addEventListener('input', listaRiga);
 $('rigaQ').addEventListener('input', costoRiga); $('rigaUn').addEventListener('change', costoRiga);
-$('fRiga').addEventListener('submit', e => {
-  e.preventDefault(); if (!rg.sc) return;
-  const r = ric(curR), q = num($('rigaQ').value), un = $('rigaUn').value;
-  if (!(q > 0)) { $('errRiga').textContent = 'Scrivi la quantità, più alta di zero.'; $('errRiga').hidden = false; sbagliato($('rigaQ')); $('rigaQ').focus(); return; }
+// «Fatto» vuol dire «ho finito»: se c'è una quantità appena scritta si salva, non si butta
+$('rigaFine').onclick = () => { if (rg.sc && $('rigaQ').value.trim() && $('rigaQ').value + $('rigaUn').value !== rg.q0) { const nuova = !rg.id; if (!salvaRiga()) return; if (!nuova) return; } $('dRiga').close(); };
+$('fRiga').addEventListener('submit', e => { e.preventDefault(); salvaRiga(); });
+function salvaRiga() {
+  if (!rg.sc) return false;
+  const r = ric(curR), un = $('rigaUn').value, q = numUn($('rigaQ').value, un);
+  if (!(q > 0)) { $('errRiga').textContent = 'Scrivi la quantità, più alta di zero.'; $('errRiga').hidden = false; sbagliato($('rigaQ')); $('rigaQ').focus(); return false; }
   if (rg.id) { Object.assign(r.righe.find(y => y.id === rg.id), { q, un }); salva(); $('dRiga').close(); aggDet(); toast('Quantità salvata'); }
   else { r.righe.push({ id: nid(), tipo: rg.sc.tipo, ref: rg.sc.ref, q, un }); salva(); aggDet(); $('rigaFatto').className = ''; $('rigaFatto').textContent = 'In ricetta: ' + $('rigaNome').textContent + ', ' + it(q, 0, 3) + ' ' + un + '.'; mostraCerca(); }
-});
+  return true;
+}
 $('rigaCambia').onclick = mostraCerca;
 $('rigaVia').onclick = () => { const r = ric(curR), f = foto(); r.righe = r.righe.filter(y => y.id !== rg.id); salva(); $('dRiga').close(); aggDet(); toast('Tolto dalla ricetta', () => torna(f)); };
 
@@ -498,12 +535,12 @@ function formaAll() {
   const s = radio('ast'); $('listaAll').hidden = s !== 'si'; $('boxAllData').hidden = s === 'nc';
   for (const d of ALLERGENI) if (d.tipi) $('tipi-' + d.c).hidden = !document.querySelector(`[data-all="${d.c}"]`).checked;
   $('aiAll').textContent = s === 'nc' ? 'Finché resta così, le ricette che lo usano mostrano «allergeni incompleti».' : s === 'nessuno' ? 'Lo dichiari tu, dopo aver letto etichetta e scheda tecnica. Se cambi marca, ricontrolla. «Nessuno» non esclude le tracce: se l\'etichetta dice «può contenere», annotalo a parte.' : 'Segna quelli scritti in etichetta. Le tracce («può contenere») qui non si registrano: annotale a parte e dille a chi è allergico.';
-  if (s !== 'nc' && !$('alldata').value) $('alldata').value = oggi();
+  if (s !== 'nc' && !$('alldata').value && !(cur && cur.all.stato !== 'nc')) $('alldata').value = oggi();
 }
 function leggiAll() {
   const stato = radio('ast');
   if (stato === 'nc') return { all: { stato: 'nc' } };
-  const data = $('alldata').value || oggi();
+  const data = $('alldata').value; if (!data) return { err: ['alldata', 'Scrivi la data dell\'ultima verifica sull\'etichetta.'] };
   if (data > oggi()) return { err: ['alldata', 'La data della verifica è nel futuro.'] };
   if (stato === 'nessuno') return { all: { stato: 'nessuno', data } };
   const lista = [...document.querySelectorAll('[data-all]:checked')].map(e => e.dataset.all), tipi = {};
@@ -514,8 +551,9 @@ function leggiAll() {
   }
   return { all: { stato: 'si', lista, tipi, data } };
 }
+let famPrima = 'g';
 function forma(tieniUn) { // adatta i campi a peso, volume, pezzi
-  const f = radio('fam'), c = radio('modo') === 'conf', pz = f === 'pz', u = $('un').value;
+  const f = radio('fam'), c = radio('modo') === 'conf', pz = f === 'pz', u = $('un').value; famPrima = f;
   $('un').innerHTML = FAM[f].un.map(x => `<option>${x}</option>`).join(''); if (tieniUn && FAM[f].un.includes(u)) $('un').value = u;
   $('etU').textContent = $('lPrezzo').textContent = 'Prezzo al ' + FAM[f].nome; if (c) $('lPrezzo').textContent = 'Prezzo della confezione';
   $('boxConf').hidden = !c; $('boxCont').hidden = $('boxUn').hidden = pz;
@@ -526,7 +564,7 @@ function forma(tieniUn) { // adatta i campi a peso, volume, pezzi
 }
 function leggi() { // legge il modulo e dice il primo errore
   const fam = radio('fam'), modo = radio('modo'), pz = fam === 'pz', o = { nome: $('nome').value.trim(), fam, scarto: !pz && $('scarto').value.trim() ? num($('scarto').value) : 0, acq: { modo, prezzo: num($('prezzo').value), un: modo === 'unit' ? FAM[fam].un[0] : $('un').value } };
-  if (modo === 'conf') { o.acq.pezzi = num($('pezzi').value); o.acq.cont = pz ? 1 : num($('cont').value); }
+  if (modo === 'conf') { o.acq.pezzi = num($('pezzi').value); o.acq.cont = pz ? 1 : numUn($('cont').value, o.acq.un); }
   o.cat = $('cat').value === '+' ? tipoGiusto($('catN').value) : $('cat').value;
   const d = $('dens').value.trim(), p = $('pesoPz').value.trim();
   o.dens = pz || !d ? null : num(d); o.pesoPz = fam === 'ml' || !p ? null : num(p);
@@ -565,7 +603,7 @@ let cur = null, curF = null, ritorno = false;
 function apri(id, nome, perRiga) {
   viaToast();
   cur = ing(id) || null; ritorno = !!perRiga; const i = cur, a = i?.acq;
-  $('fIng').reset(); viaSbagli($('fIng')); $('errI').hidden = true; $('tIng').textContent = i ? i.nome : 'Nuovo ingrediente'; $('elimina').hidden = !i;
+  $('fIng').reset(); viaSbagli($('fIng')); $('errI').hidden = true; $('tIng').textContent = i ? i.nome : 'Nuovo ingrediente'; $('elimina').hidden = !i; $('cambiaCon').hidden = !i || S.ing.length < 2 || !S.ric.some(r => r.righe.some(x => x.tipo === 'ing' && x.ref === i.id));
   $('cat').innerHTML = '<option value="">Non indicata</option>' + tipi().map(t => `<option>${esc(t)}</option>`).join('') + '<option value="+">Nuova tipologia…</option>'; $('cat').value = i?.cat || ''; formaCat();
   metti('fam', i?.fam || 'g'); metti('modo', a?.modo || 'conf'); forma();
   $('nome').value = i?.nome || nome || ''; $('data').value = i?.data || oggi();
@@ -597,6 +635,7 @@ $('fIng').addEventListener('submit', e => {
   let { o, err } = leggi(); const data = $('data').value || oggi(), A = leggiAll();
   if (!o.nome) err = ['nome', 'Scrivi il nome dell\'ingrediente.'];
   else if (S.ing.some(x => x !== cur && uguale(x.nome, o.nome))) err = ['nome', '«' + o.nome + '» c\'è già: usa un altro nome o modifica quello.'];
+  else if (nomeRis(o.nome, cur)) err = ['nome', nomeRis(o.nome, cur)];
   else if (!err && data > oggi()) err = ['data', 'La data del prezzo è nel futuro.'];
   else if (!err && A.err) err = A.err;
   if (err) { $('errI').textContent = err[1]; $('errI').hidden = false; const el = $(err[0]); viaSbagli($('fIng')); sbagliato(el); if (el) { const dd = el.closest('details'); if (dd) dd.open = true; el.scrollIntoView({ block: 'center' }); if (el.focus) el.focus(); } return; }
@@ -604,7 +643,7 @@ $('fIng').addEventListener('submit', e => {
     const forn = fornitore($('forn').value), r = scrivi(o, data, forn, cur, A.all), perRiga = ritorno;
     salva(); viaBozza(); $('dIng').close(); aggConta();
     if (perRiga && $('dRiga').open) { aggDet(); scegli('ing', r.id); const nc = A.all.stato === 'nc'; $('rigaFatto').className = nc ? 'ar' : ''; $('rigaFatto').textContent = 'Creato: ' + o.nome + (nc ? '. Allergeni da compilare: aprilo da «Ingredienti».' : '. Allergeni registrati.'); return; }
-    disegna(); toast(r.vecchio ? 'Prezzo aggiunto allo storico: quello attuale è più recente.' : salvaOk ? 'Salvato: ' + o.nome : 'Non sono riuscito a salvare su questo browser.');
+    disegna(); toast(r.vecchio ? 'Prezzo aggiunto allo storico: quello attuale è più recente.' : 'Salvato: ' + o.nome);
   };
   // cambio prezzo: quali ricette tocca, prima e dopo
   if (cur && data >= cur.data) {
@@ -619,17 +658,29 @@ $('fIng').addEventListener('submit', e => {
         const f = (c) => !c.ok ? 'incompleta' : sub ? eurUn(c.costoUnita, c.fam) : c.fc != null ? 'food cost ' + pct(c.fc) : eur(c.costoPorzione) + ' a porzione';
         D.push(`<li><b>${esc(r.nome)}</b><br>${f(a)} → <b>${f(b)}</b></li>`);
       }
-      if (D.length) return chiedi((D.length === 1 ? 'Toccata ' : 'Toccate ') + plur(D.length, 'ricetta', 'ricette'), `<p style="margin:0 0 8px">Con il nuovo prezzo di <b>${esc(o.nome)}</b> cambiano così:</p><ul style="margin:0;padding-left:20px">${D.join('')}</ul>`, [{ t: 'Salva il nuovo prezzo', pri: true, f: fine }]);
+      if (D.length) return chiedi((D.length === 1 ? 'Cambia ' : 'Cambiano ') + plur(D.length, 'ricetta', 'ricette'), `<p style="margin:0 0 8px">Con il nuovo prezzo di <b>${esc(o.nome)}</b> cambiano così:</p><ul style="margin:0;padding-left:20px">${D.join('')}</ul>`, [{ t: 'Salva il nuovo prezzo', pri: true, f: fine }]);
     }
   }
   fine();
 });
+$('cambiaCon').onclick = () => {
+  const i = cur, U = S.ric.filter(r => r.righe.some(x => x.tipo === 'ing' && x.ref === i.id)), L = S.ing.filter(x => x !== i && es(x) === es(i)).sort(perNome), pri = simili(i.nome, L).map(x => x.id);
+  chiedi('Sostituire ' + i.nome + '?', `<p style="margin:0 0 10px">In ${plur(U.length, 'ricetta', 'ricette')} metto l'ingrediente che scegli, con le stesse dosi. Poi «${esc(i.nome)}» si toglie dall'elenco.</p><label for="conQuale">Metti al suo posto</label><select id="conQuale"><option value="">Scegli</option>${pri.length ? '<optgroup label="Nomi simili">' + pri.map(k => `<option value="${esc(k)}">${esc(ing(k).nome)}</option>`).join('') + '</optgroup>' : ''}<optgroup label="Tutti">${L.map(x => `<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('')}</optgroup></select>`, [{ t: 'Sostituisci', pri: true, f: () => {
+    const j = ing($('conQuale').value); if (!j) return toast('Non hai scelto l\'ingrediente: non ho cambiato niente.');
+    const f = foto(); for (const r of U) for (const x of r.righe) if (x.tipo === 'ing' && x.ref === i.id) x.ref = j.id;
+    S.ing = S.ing.filter(x => x !== i); salva(); viaBozza(); $('dIng').close(); disegna();
+    const no = U.filter(r => M.ricetta(r.id).righe.some((o, k) => r.righe[k].ref === j.id && o.err)).length;
+    toast('Ora le ricette usano ' + j.nome + '.' + (no ? ' In ' + plur(no, 'ricetta', 'ricette') + ' la riga è da sistemare: guarda unità e prezzo.' : ''), () => torna(f));
+  } }]);
+};
 $('elimina').onclick = () => {
   const i = cur, U = M.usi('ing', i.id).length;
-  chiedi('Eliminare ' + i.nome + '?', `<p style="margin:0">Si cancella anche il suo storico prezzi.${U ? ' <b>È usato in ' + plur(U, 'ricetta', 'ricette') + '</b>: resteranno incomplete finché non lo sostituisci.' : ''}</p>`, [{ t: 'Elimina', via: true, f: () => { const f = foto(); S.ing = S.ing.filter(x => x !== i); salva(); viaBozza(); $('dIng').close(); disegna(); toast('Eliminato: ' + i.nome, () => torna(f)); } }]);
+  chiedi('Eliminare ' + i.nome + '?', `<p style="margin:0">Si cancella anche il suo storico prezzi.${U ? ' <b>È usato in ' + plur(U, 'ricetta', 'ricette') + '</b>: resteranno incomplete finché non lo sostituisci.' : ''}</p>`, [{ t: 'Elimina', via: true, f: () => { const f = foto(); segnaVia('ing', i.id, i.nome); S.ing = S.ing.filter(x => x !== i); salva(); viaBozza(); $('dIng').close(); disegna(); toast('Eliminato: ' + i.nome, () => torna(f)); } }]);
 };
 $('fIng').addEventListener('input', e => {
-  const t = e.target;
+  const t = e.target, daPz = t.name === 'fam' && famPrima === 'pz' && radio('modo') === 'unit' && num($('prezzo').value) > 0;
+  // un prezzo al pezzo non diventa un prezzo al chilo o al litro: è il prezzo di una confezione, e serve sapere quanto contiene
+  if (daPz) { metti('modo', 'conf'); $('pezzi').value = '1'; $('cont').value = ''; }
   if (t.name === 'fam' || t.name === 'modo') forma(true);
   else if (t.id === 'cat') formaCat();
   else if (t.name === 'ast' || t.dataset.all) formaAll();
@@ -638,13 +689,18 @@ $('fIng').addEventListener('input', e => {
   // se cambia il prezzo di un ingrediente già salvato, la data diventa oggi: così lo storico non si sovrascrive
   if (cur && ['prezzo', 'pezzi', 'cont', 'un'].includes(t.id) && $('data').value === cur.data && cur.data < oggi()) $('data').value = oggi();
   $('errI').hidden = true; bozza();
+  if (daPz) {
+    // «Olio latta LT 5»: il contenuto si legge dal nome, ma lo conferma chi scrive
+    const d = FCIMP.dalNome($('nome').value), ok = d && FAM[t.value].un.includes(d.un), u = d && d.un, m = d && [campo(d.n)];
+    if (ok) { $('cont').value = m[0]; $('un').value = u; calcola(); bozza(); }
+    $('errI').textContent = ok ? 'Il prezzo era di un pezzo. Dal nome leggo ' + m[0] + ' ' + u + ': controlla che sia il contenuto giusto.' : 'Il prezzo era di un pezzo: scrivi quanto contiene, per esempio 5 l.'; $('errI').hidden = false; $('cont').focus(); }
 });
 $('fFor').addEventListener('submit', e => {
   e.preventDefault(); const n = $('fnome').value.trim(), x = !n ? 'Scrivi il nome.' : S.forn.some(f => f !== curF && uguale(f.nome, n)) ? 'Questo nome c\'è già.' : ''; $('errF').textContent = x; $('errF').hidden = !x; if (x) return;
   for (const i of S.ing) for (const s of i.storico) if (s.forn === curF.nome) s.forn = n; curF.nome = n; curF.nota = $('fnota').value.trim(); salva(); $('dFor').close(); disegna(); toast('Salvato: ' + n);
 });
 function apriFor(id) {
-  curF = S.forn.find(f => f.id === id); if (!curF) return; const L = S.ing.filter(i => i.forn === curF.id).sort(perNome);
+  viaToast(); curF = S.forn.find(f => f.id === id); if (!curF) return; const L = S.ing.filter(i => i.forn === curF.id).sort(perNome);
   $('tFor').textContent = curF.nome; $('fnome').value = curF.nome; $('fnota').value = curF.nota || ''; $('errF').hidden = true;
   $('fing').innerHTML = L.length ? `<h3 style="font-size:1.1875rem;margin:4px 0 8px">Cosa compri qui</h3><ul class="righe">${L.map(i => `<li><button type="button" data-i="${esc(i.id)}"><b>${esc(i.nome)}</b><span class="p">${erroreIngrediente(i) ? '–' : mostra(i)}</span></button></li>`).join('')}</ul>` : '<button type="button" class="via" data-az="viaFor">Elimina fornitore</button>';
   $('dFor').showModal();
@@ -709,18 +765,18 @@ function vMdet() {
     <div class="card"><div class="num">${box('Piatti', s.P.length)}${box('Food cost medio dei piatti', s.medio != null ? pct(s.medio) : '–')}${box('Margine medio a porzione', eur(s.margine))}</div>${s.P.length ? `${barra(s)}${fasce(s)}${notaMedia(s, s.P.length)}` : '<p class="nota">Aggiungi i piatti: food cost e margine compaiono qui.</p>'}</div>
     ${cardVend(s.V, s.conPrezzo, (s.V.porzioni > 0 ? tabVend(s, m.finto) : '') + (cond && s.V.porzioni > 0 ? `<p class="nota">${plur(cond, 'piatto sta', 'piatti stanno')} anche in altri menu: le porzioni vendute di un piatto sono le stesse in tutti i menu e qui contano per intero.</p>` : ''), m)}
     <div class="card"><h3>Piatti</h3>${s.P.length ? `${ord}<div class="scorri"><table><thead><tr><th scope="col">Piatto</th><th scope="col" class="n">Prezzo</th><th scope="col" class="n stretto">Costo</th><th scope="col" class="n">Food cost</th><th scope="col" class="n">Margine</th></tr></thead><tbody>${righe}</tbody></table></div>` : m.finto ? '<p>Nessun piatto: creane uno in «Ricette».</p>' : '<p>Nessun piatto in questo menu.</p>'}${m.finto ? '' : '<button type="button" class="pri" data-az="piatti" style="width:100%;margin-top:12px">Scegli i piatti</button>'}</div>
-    <div class="card"><h3>${m.finto ? 'Allergeni dei piatti' : 'Allergeni del menu'}</h3>${s.P.length ? `<ul style="margin:0 0 8px;padding-left:20px">${all}</ul><p class="nota">${esc(AVVISO_ALLERGENI)}</p><p class="nota">Elenco a uso interno: non è la tabella degli allergeni per il cliente.</p>` : '<p>Nessun dato.</p>'}</div>
+    <div class="card"><h3>${m.finto ? 'Allergeni dei piatti' : 'Allergeni del menu'}</h3>${s.P.length ? `<ul style="margin:0 0 8px;padding-left:20px">${all}</ul>${s.P.some(notaExtra) ? '<p class="nota"><b>' + esc(notaExtra(s.P.find(notaExtra))) + '</b></p>' : ''}<p class="nota">${esc(AVVISO_ALLERGENI)}</p><p class="nota">Elenco a uso interno: non è la tabella degli allergeni per il cliente.</p>` : '<p>Nessun dato.</p>'}</div>
     <div class="az"><button type="button" data-az="stampaMenu">Stampa / PDF</button>${m.finto ? '' : '<button type="button" class="via" data-az="viaMenu">Elimina</button>'}</div>`;
 }
 let menuMod = null;
-function apriMenu(id) { menuMod = id ? menu(id) : null; $('tMenu').textContent = menuMod ? 'Rinomina' : 'Nuovo menu'; $('mnome').value = menuMod ? menuMod.nome : ''; $('errM').hidden = true; $('dMenu').showModal(); $('mnome').focus(); }
+function apriMenu(id) { viaToast(); menuMod = id ? menu(id) : null; $('tMenu').textContent = menuMod ? 'Rinomina' : 'Nuovo menu'; $('mnome').value = menuMod ? menuMod.nome : ''; $('errM').hidden = true; $('dMenu').showModal(); $('mnome').focus(); }
 $('fMenu').addEventListener('submit', e => {
-  e.preventDefault(); const n = $('mnome').value.trim(), x = !n ? 'Scrivi il nome.' : S.menu.some(m => m !== menuMod && uguale(m.nome, n)) ? 'Questo nome c\'è già.' : ''; $('errM').textContent = x; $('errM').hidden = !x; if (x) return;
+  e.preventDefault(); const n = $('mnome').value.trim(), x = !n ? 'Scrivi il nome.' : S.menu.some(m => m !== menuMod && uguale(m.nome, n)) ? 'Questo nome c\'è già.' : nomeRis(n, menuMod); $('errM').textContent = x; $('errM').hidden = !x; if (x) return;
   if (menuMod) { menuMod.nome = n; salva(); $('dMenu').close(); disegna(); }
   else { const m = { id: nid(), nome: n, piatti: [] }; S.menu.push(m); salva(); $('dMenu').close(); vai('mdet', m.id); if (S.ric.some(r => r.tipo === 'piatto')) apriPiatti(); }
 });
 function apriPiatti() {
-  const m = menu(curM), P = S.ric.filter(r => r.tipo === 'piatto' && (es(r) === es(m) || m.piatti.includes(r.id))).sort(perNome);
+  viaToast(); const m = menu(curM), P = S.ric.filter(r => r.tipo === 'piatto' && (es(r) === es(m) || m.piatti.includes(r.id))).sort(perNome);
   $('listaPiatti').innerHTML = P.length ? P.map(p => `<label><input type="checkbox" value="${esc(p.id)}"${m.piatti.includes(p.id) ? ' checked' : ''}>${esc(p.nome)}</label>`).join('') : '<p style="margin:0">Non ci sono ancora piatti: creali in «Ricette».</p>';
   $('dPiatti').showModal();
 }
@@ -733,7 +789,7 @@ function apriVend(mid) {
   const m = vendM = menu(mid); vendP = m.piatti.map(ric).filter(Boolean);
   $('tVend').textContent = m.finto ? 'Porzioni vendute' : 'Porzioni vendute · ' + m.nome;
   $('errV').hidden = true; viaSbagli($('fVend')); listaVend();
-  $('dVend').showModal();
+  viaToast(); $('dVend').showModal();
 }
 function listaVend() {
   const m = vendM, di = es(m); for (const id of Object.keys(VB)) if (!ric(id) || VB[id].trim() === campo(ric(id).vendute)) delete VB[id];
@@ -815,7 +871,7 @@ $('fPrezzi').addEventListener('submit', e => {
     const t = c => !c.ok ? 'incompleta' : sub ? eurUn(c.costoUnita, c.fam) : c.fc != null ? 'food cost ' + pct(c.fc) : eur(c.costoPorzione) + ' a porzione';
     D.push(`<li><b>${esc(r.nome)}</b><br>${t(a)} → <b>${t(b)}</b></li>`);
   }
-  const avanti = () => D.length ? chiedi((D.length === 1 ? 'Toccata ' : 'Toccate ') + plur(D.length, 'ricetta', 'ricette'), `<p style="margin:0 0 8px">Con ${N.length === 1 ? 'il nuovo prezzo' : 'i ' + N.length + ' prezzi nuovi'} cambiano così:</p><ul style="margin:0;padding-left:20px">${D.slice(0, 40).join('')}${D.length > 40 ? '<li>… e altre ' + (D.length - 40) + '</li>' : ''}</ul>`, [{ t: N.length === 1 ? 'Salva il prezzo' : 'Salva i prezzi', pri: true, f: fine }]) : fine();
+  const avanti = () => D.length ? chiedi((D.length === 1 ? 'Cambia ' : 'Cambiano ') + plur(D.length, 'ricetta', 'ricette'), `<p style="margin:0 0 8px">Con ${N.length === 1 ? 'il nuovo prezzo' : 'i ' + N.length + ' prezzi nuovi'} cambiano così:</p><ul style="margin:0;padding-left:20px">${D.slice(0, 40).join('')}${D.length > 40 ? '<li>… e altre ' + (D.length - 40) + '</li>' : ''}</ul>`, [{ t: N.length === 1 ? 'Salva il prezzo' : 'Salva i prezzi', pri: true, f: fine }]) : fine();
   // «1.250» può essere 1250 oppure 1,25 scritto con il punto: prima di salvare si fa vedere come è stato letto
   if (dubbi.length) return chiedi('Controlla ' + (dubbi.length === 1 ? 'questo prezzo' : 'questi prezzi'), `<p style="margin:0 0 8px">Il punto è stato letto come separatore delle migliaia:</p><ul style="margin:0;padding-left:20px">${dubbi.map(([i, t, v]) => `<li><b>${esc(i.nome)}</b>: hai scritto «${esc(t)}», letto come <b>${it(v)} €</b> (${esc(cosaPrezzo(i))})</li>`).join('')}</ul><p class="nota">Se volevi i decimali, torna indietro e usa la virgola: 1,25.</p>`, [{ t: dubbi.length === 1 ? 'È giusto' : 'Sono giusti', pri: true, f: avanti }]);
   avanti();
@@ -825,19 +881,19 @@ $('fPrezzi').addEventListener('submit', e => {
 function apriScala() {
   const r = ric(curR), c = M.ricetta(r.id), sub = r.tipo === 'sub';
   $('sqLab').textContent = sub ? 'Quanta te ne serve' : 'Porzioni che ti servono'; $('sUnBox').hidden = !sub;
-  if (sub) { const U = FAM[c.fam || 'g'].un; $('sun').innerHTML = U.map(u => `<option>${u}</option>`).join(''); $('sun').value = r.resa && U.includes(r.resa.un) ? r.resa.un : U[0]; }
-  $('sq').value = ''; scala(); $('dScala').showModal(); $('sq').focus();
+  if (sub) { const U = FAM[c.fam || 'g'].un; $('sun').innerHTML = U.map(u => `<option>${u}</option>`).join(''); $('sun').value = c.fam === 'pz' ? 'pz' : c.resaBase >= 1000 ? U[0] : U[U.length - 1]; }
+  viaToast(); $('sq').value = ''; scala(); $('dScala').showModal(); $('sq').focus();
 }
 function scala() {
   const r = ric(curR), e = $('scalaCorpo'); $('scalaStampa').hidden = true; if (!r) return null;
-  const c = M.ricetta(r.id), sub = r.tipo === 'sub', q = num($('sq').value), base = sub ? c.resaBase : r.porzioni;
+  const c = M.ricetta(r.id), sub = r.tipo === 'sub', q = sub ? numUn($('sq').value, $('sun').value) : num($('sq').value), base = sub ? c.resaBase : r.porzioni;
   if (!(base > 0)) { e.innerHTML = `<p class="avv ar" style="margin:0">${sub ? 'Scrivi prima la resa totale della prep base.' : 'Scrivi prima per quante porzioni è la ricetta.'}</p>`; return null; }
   const scritta = sub ? qb(c.resaBase, c.fam) : it(r.porzioni, 0, 2) + (r.porzioni === 1 ? ' porzione' : ' porzioni');
   if (!(q > 0 && q < 1e7)) { e.innerHTML = `<p class="nota" style="margin:0">La ricetta è scritta per ${scritta}. Scrivi quanto ti serve: le dosi si ricalcolano qui, la ricetta non cambia.</p>`; return null; }
   const voluta = sub ? q * INB[$('sun').value] : q, f = voluta / base, tit = sub ? qb(voluta, c.fam) : it(q, 0, 2) + (q === 1 ? ' porzione' : ' porzioni');
   // quantità che a schermo diventerebbero «0 g»: niente tabella e niente stampa, una dose zero in cucina è un errore
   if ((sub && Math.round(voluta * 100) === 0) || (!sub && q < 0.5) || r.righe.some((x, k) => { const o = c.righe[k] || {}; return x.q > 0 && (Math.round(x.q * f * 1000) === 0 || (o.lordo > 0 && Math.round(o.lordo * f * 100) === 0)); })) { e.innerHTML = '<p class="avv ar" style="margin:0"><b>Quantità troppo piccola:</b> almeno una dose verrebbe zero. Scrivi un numero più alto.</p>'; return null; }
-  const tab = `<table><thead><tr><th scope="col">Ingrediente</th><th scope="col" class="n">Netto</th><th scope="col" class="n">Da comprare</th></tr></thead><tbody>${r.righe.map((x, k) => { const o = c.righe[k] || {}, ok = o.base != null && o.famBase; return `<tr><td>${esc(o.nome || 'Voce eliminata')}${x.tipo === 'ric' ? ' (prep base)' : ''}</td><td class="n">${(x.un === 'g' || x.un === 'ml') && x.q * f >= 1000 ? qr(x.q * f / 1000, x.un === 'g' ? 'kg' : 'l') : qr(x.q * f, x.un)}</td><td class="n">${x.tipo === 'ric' ? 'da preparare' : ok ? qb(o.lordo * f, o.famBase) : ''}</td></tr>`; }).join('')}</tbody></table>`;
+  const tab = `<table><thead><tr><th scope="col">Ingrediente</th><th scope="col" class="n">Netto</th><th scope="col" class="n">Da comprare</th></tr></thead><tbody>${r.righe.map((x, k) => { const o = c.righe[k] || {}, ok = o.base != null && o.famBase; return `<tr><td>${esc(o.nome || nomeVia(x))}${x.tipo === 'ric' ? ' (prep base)' : ''}</td><td class="n">${(x.un === 'g' || x.un === 'ml') && x.q * f >= 1000 ? qr(x.q * f / 1000, x.un === 'g' ? 'kg' : 'l') : qr(x.q * f, x.un)}</td><td class="n">${x.tipo === 'ric' ? 'da preparare' : ok ? qb(o.famBase === 'pz' ? Math.ceil(o.lordo * f - 1e-6) : o.lordo * f, o.famBase) : ''}</td></tr>`; }).join('')}</tbody></table>`;
   e.innerHTML = `<p style="margin:0 0 8px"><b>Dosi per ${tit}</b> · la ricetta è scritta per ${scritta}</p><div class="scorri">${tab}</div>
     ${c.ok ? `<p class="nota">${sub ? 'Costo degli ingredienti' : 'Costo, extra compresi'}: <b>${eur(sub ? c.totale * f : c.costoPorzione * q)}</b>, con i prezzi di oggi.</p>` : ''}
     ${r.righe.some(x => x.tipo === 'ric') ? '<p class="nota">Le prep base sono scritte come quantità già pronta: per le loro dosi apri la prep base e scalala lì.</p>' : ''}
@@ -848,7 +904,7 @@ $('sq').addEventListener('input', scala); $('sun').addEventListener('change', sc
 $('scalaStampa').onclick = () => {
   const s = scala(), r = ric(curR); if (!s) return; salvaProc();
   $('stampa').innerHTML = `<h1>${esc(r.nome)}</h1><p class="picc">Dosi per ${s.tit} · scheda per la cucina · stampata il ${dt(oggi())}</p>${esStampa(r)}${s.tab}${r.proc ? '<h2>Procedimento</h2><p style="white-space:pre-wrap">' + esc(r.proc) + '</p>' : ''}
-    <p class="picc" style="margin-top:14pt">Dosi calcolate in proporzione da Food cost SOS Cucina: tempi di cottura, sale e resa vanno controllati.</p>${allStampa(M.allergeni(r.id))}`;
+    <p class="picc" style="margin-top:14pt">Dosi calcolate in proporzione da Food cost SOS Cucina: tempi di cottura, sale e resa vanno controllati.</p>${allStampa(M.allergeni(r.id), r)}`;
   $('dScala').close(); print();
 };
 
@@ -861,9 +917,9 @@ function datePrezzi(id) {
 const piede = () => `<p class="picc" style="margin-top:14pt">Scheda a uso interno, stampata il ${dt(oggi())} da Food cost SOS Cucina. Prezzi di acquisto IVA esclusa. Non è l'informazione sugli allergeni per il cliente.</p>`;
 const esStampa = x => es(x) ? '<p class="box"><b>ESEMPIO:</b> nomi, dosi, prezzi e porzioni sono inventati.</p>' : x.righe && conEs(x).length ? '<p class="box"><b>CONTO IN PARTE INVENTATO:</b> la ricetta usa ancora voci di esempio: ' + conEs(x).map(esc).join(', ') + '.</p>' : '';
 // allergeni in stampa: se manca un dato la scritta in maiuscolo sta nel riquadro, prima di tutto, e resta il posto per chi controlla
-function allStampa(a) {
+function allStampa(a, r) {
   const manca = !a.completa, t = esc(testoAllergeni(a)).replace(/^(ALLERGENI NON COMPILATI|ELENCO INCOMPLETO)/, '<b>$1</b>');
-  return `<h2>Allergeni</h2><p${manca ? ' class="box"' : ''}>${t}</p>${manca ? '<p class="picc">Finché non è compilato dalle etichette, la scheda non si usa in cucina o in sala per rispondere sugli allergeni.</p>' : ''}${a.nessuno.size ? '<p class="picc">Dichiarati «nessuno dei 14»: ' + [...a.nessuno].map(esc).join(', ') + '.</p>' : ''}<p>Controllati da: ______________________ &nbsp; Data: ____________</p><p class="picc">${esc(AVVISO_ALLERGENI)}</p>`;
+  return `<h2>Allergeni</h2><p${manca ? ' class="box"' : ''}>${t}</p>${manca ? '<p class="picc">Finché non è compilato dalle etichette, la scheda non si usa in cucina o in sala per rispondere sugli allergeni.</p>' : ''}${a.nessuno.size ? '<p class="picc">Dichiarati «nessuno dei 14»: ' + [...a.nessuno].map(esc).join(', ') + '.</p>' : ''}${notaExtra(r) ? '<p>' + esc(notaExtra(r)) + '</p>' : ''}<p>Controllati da: ______________________ &nbsp; Data: ____________</p><p class="picc">${esc(AVVISO_ALLERGENI)}</p>`;
 }
 // stesse colonne e stesso conto del foglio 2 dei «Fogli per la cucina» del sito: chi lo compila a mano ritrova gli stessi passaggi
 function stampaRic() {
@@ -871,35 +927,35 @@ function stampaRic() {
   const righe = r.righe.map((x, j) => {
     const o = c.righe[j] || {}, i = x.tipo === 'ing' ? ing(x.ref) : null, s = x.tipo === 'ric' ? M.ricetta(x.ref) : null;
     const pr = i ? (erroreIngrediente(i) ? '–' : mostra(i)) : s && s.costoUnita != null ? eurUn(s.costoUnita, s.fam) : '–';
-    return `<tr><td>${esc(o.nome || 'Voce eliminata')}${x.tipo === 'ric' ? ' (prep base)' : ''}${o.err ? ' · ' + esc(o.err) : ''}</td><td class="n">${qr(x.q, x.un)}</td><td class="n">${i && i.fam !== 'pz' ? it(i.scarto || 0, 0, 1) : '–'}</td><td class="n">${i && o.lordo != null ? qb(o.lordo, o.famBase) : s ? 'già pronta' : '–'}</td><td class="n">${pr}</td><td class="n">${o.err ? '–' : eur(o.costo)}</td></tr>`;
+    return `<tr><td>${esc(o.nome || nomeVia(x))}${x.tipo === 'ric' ? ' (prep base)' : ''}${o.err ? ' · ' + esc(o.err) : ''}</td><td class="n">${qr(x.q, x.un)}</td><td class="n">${i && i.fam !== 'pz' ? it(i.scarto || 0, 0, 1) : '–'}</td><td class="n">${i && o.lordo != null ? qb(o.lordo, o.famBase) : s ? 'già pronta' : '–'}</td><td class="n">${pr}</td><td class="n">${o.err ? '–' : eur(o.costo)}</td></tr>`;
   }).join('');
   const p = (t, v, forte) => `<tr${forte ? ' class="forte"' : ''}><td>${t}</td><td class="n">${v}</td></tr>`;
   const conto = !c.ok ? '' : sub ? `<h2>Quanto costa</h2><table class="conto"><tbody>${p('Costo totale', eur(c.totale))}${p('÷ resa a fine preparazione', qb(c.resaBase, c.fam))}${p('= costo al ' + FAM[c.fam].nome, eurUn(c.costoUnita, c.fam), 1)}</tbody></table>`
-    : `<h2>Quanto resta</h2><table class="conto"><tbody>${p('Ingredienti', eur(k.ingredienti))}${p('+ extra ' + it(k.varie, 0, 2) + '% (sale, olio di cottura, piccole aggiunte)', eur(k.extra))}${p('= costo totale', eur(k.totale), 1)}${p('÷ porzioni', it(k.porzioni, 0, 2))}${p('= costo di una porzione', eur(k.costo), 1)}${k.netto == null ? p('Prezzo in carta', 'da scrivere') : p('Prezzo in carta, IVA inclusa', eur(k.prezzo)) + p('÷ ' + it(1 + k.iva / 100, 2, 4) + ' = prezzo in carta senza IVA', eur(k.netto), 1) + p('− costo di una porzione', eur(k.costo)) + p('= resta', eur(k.resta), 1) + p('Costo di una porzione ÷ prezzo senza IVA × 100 = food cost', pct(k.fc), 1)}</tbody></table>
-      <p class="picc">${k.netto == null ? 'Senza il prezzo in carta non si vede quanto resta. ' : '«Resta» è ciò che rimane tolti gli ingredienti: non è il guadagno, ci sono ancora personale, affitto, energia e il resto. '}Il conto usa tutti i decimali e arrotonda solo qui: rifatto a mano può ballare di un centesimo.</p>`;
+    : `<h2>Quanto resta</h2><table class="conto"><tbody>${p('Ingredienti', eur(k.ingredienti))}${p('+ extra ' + it(k.varie, 0, 2) + '% (sale, un filo d\'olio, piccole aggiunte)', eur(k.extra))}${p('= costo totale', eur(k.totale), 1)}${p('÷ porzioni', it(k.porzioni, 0, 2))}${p('= costo di una porzione', eur(k.costo), 1)}${k.netto == null ? p('Prezzo in menu', 'da scrivere') : p('Prezzo in menu, IVA inclusa', eur(k.prezzo)) + p('÷ ' + it(1 + k.iva / 100, 2, 4) + ' = prezzo in menu senza IVA', eur(k.netto), 1) + p('− costo di una porzione', eur(k.costo)) + p('= resta', eur(k.resta), 1) + p('Costo di una porzione ÷ prezzo senza IVA × 100 = food cost', pct(k.fc), 1)}</tbody></table>
+      <p class="picc">${k.netto == null ? 'Senza il prezzo in menu non si vede quanto resta. ' : '«Resta» è ciò che rimane tolti gli ingredienti: non è il guadagno, ci sono ancora personale, affitto, energia e il resto. '}Il conto usa tutti i decimali e arrotonda solo qui: rifatto a mano può ballare di un centesimo.</p>`;
   $('stampa').innerHTML = `<h1>${esc(r.nome)}</h1><p class="picc">Scheda ${sub ? 'della prep base' : 'del piatto'}: ingredienti, costo${sub ? '' : ' e quanto resta'} · ${sub ? '' : 'Porzioni: <b>' + (r.porzioni > 0 ? it(r.porzioni, 0, 2) : '–') + '</b> · '}${esc(datePrezzi(r.id) || 'Prezzi senza data')}</p>${esStampa(r)}
     ${!c.ok ? '<p class="box"><b>Ricetta incompleta:</b> ' + esc(c.errori.join('; ')) + '. Il costo totale non è mostrato.</p>' : ''}
     <table><thead><tr><th scope="col">Ingrediente</th><th scope="col" class="n">${sub ? 'Peso pulito' : 'Peso pulito,<br>tutte le porzioni'}</th><th scope="col" class="n">Scarto %</th><th scope="col" class="n">Da comprare</th><th scope="col" class="n">Prezzo<br>senza IVA</th><th scope="col" class="n">Costo</th></tr></thead><tbody>${righe}</tbody></table>
     ${conto}${r.pesoCotto > 0 && !sub ? '<p>Peso cotto di una porzione: <b>' + it(r.pesoCotto, 0, 1) + ' g</b></p>' : ''}
-    ${allStampa(a)}${r.proc ? '<h2>Come si fa</h2><p style="white-space:pre-wrap">' + esc(r.proc) + '</p>' : ''}<p class="picc">Questo foglio ha i costi: resta in ufficio. In cucina va la «Scheda per la cucina».</p>${piede()}`;
+    ${allStampa(a, r)}${r.proc ? '<h2>Come si fa</h2><p style="white-space:pre-wrap">' + esc(r.proc) + '</p>' : ''}<p class="picc">Questo foglio ha i costi: resta in ufficio. In cucina va la «Scheda per la cucina».</p>${piede()}`;
   print();
 }
 // scheda da appendere in cucina: dosi, procedimento e allergeni, senza prezzi né costi
 function stampaCucina() {
   salvaProc(); const r = ric(curR), c = M.ricetta(r.id), a = M.allergeni(r.id), sub = r.tipo === 'sub';
-  const righe = r.righe.map((x, k) => { const o = c.righe[k] || {}; return `<tr><td>${esc(o.nome || 'Voce eliminata')}${x.tipo === 'ric' ? ' (prep base)' : ''}</td><td class="n">${qr(x.q, x.un)}</td><td class="n">${o.lordo != null && x.tipo === 'ing' && o.lordo > o.base + 1e-9 ? qb(o.lordo, o.famBase) : ''}</td></tr>`; }).join('');
+  const righe = r.righe.map((x, k) => { const o = c.righe[k] || {}; return `<tr><td>${esc(o.nome || nomeVia(x))}${x.tipo === 'ric' ? ' (prep base)' : ''}</td><td class="n">${qr(x.q, x.un)}</td><td class="n">${o.lordo != null && x.tipo === 'ing' && o.lordo > o.base + 1e-9 ? qb(o.lordo, o.famBase) : ''}</td></tr>`; }).join('');
   const dosi = sub ? (c.resaBase ? 'Resa: <b>' + qb(c.resaBase, c.fam) + '</b>' : '') : [r.porzioni > 0 ? 'Porzioni: <b>' + it(r.porzioni, 0, 2) + '</b>' : '', r.pesoCotto > 0 ? 'Peso cotto a porzione: <b>' + it(r.pesoCotto, 0, 1) + ' g</b>' : ''].filter(Boolean).join(' · ');
   $('stampa').innerHTML = `<h1>${esc(r.nome)}</h1><p class="picc">${sub ? 'Prep base' : 'Piatto'} · scheda per la cucina · stampata il ${dt(oggi())}</p>${esStampa(r)}${dosi ? '<p>' + dosi + '</p>' : ''}
     <h2>Ingredienti</h2><table><thead><tr><th scope="col">Ingrediente</th><th scope="col" class="n">Quantità netta (già pulita)</th><th scope="col" class="n">Da prendere, con lo scarto</th></tr></thead><tbody>${righe}</tbody></table>
     ${r.proc ? '<h2>Procedimento</h2><p style="white-space:pre-wrap">' + esc(r.proc) + '</p>' : ''}
-    ${allStampa(a)}<p class="picc" style="margin-top:14pt">Scheda a uso interno, da Food cost SOS Cucina. Non è l'informazione sugli allergeni per il cliente.</p>`;
+    ${allStampa(a, r)}<p class="picc" style="margin-top:14pt">Scheda a uso interno, da Food cost SOS Cucina. Non è l'informazione sugli allergeni per il cliente.</p>`;
   print();
 }
 function stampaMenu() {
   const m = menu(curM), s = statMenu(m);
   $('stampa').innerHTML = `<h1>${esc(m.nome)}</h1><p class="picc">Menu · scheda a uso interno · food cost medio ${pct(s.medio)} (media semplice dei piatti con prezzo)${s.V.porzioni > 0 ? ' · food cost sulle vendite ' + pct(s.V.fc) + ' · margine sugli ingredienti ' + eur(s.V.margine) + (periodoDi(m) ? ' · periodo: ' + esc(periodoDi(m)) : '') : ''}</p>${esStampa(m)}
     <table><thead><tr><th scope="col">Piatto</th><th scope="col" class="n">Prezzo</th><th scope="col" class="n">Costo</th><th scope="col" class="n">Food cost</th><th scope="col" class="n">Margine</th>${s.V.porzioni > 0 ? '<th scope="col" class="n">Vendute</th>' : ''}</tr></thead><tbody>${s.P.map((p, k) => { const c = s.C[k]; return `<tr><td>${esc(p.nome)}${c.ok ? '' : ' (incompleta)'}</td><td class="n">${eur(p.prezzo)}</td><td class="n">${eur(c.costoPorzione)}</td><td class="n">${pct(c.fc)}</td><td class="n">${eur(c.margine)}</td>${s.V.porzioni > 0 ? '<td class="n">' + (s.V.righe[k] ? it(s.V.righe[k].v, 0, 0) : p.vendute > 0 ? it(p.vendute, 0, 0) + ' (non conta)' : '') + '</td>' : ''}</tr>`; }).join('')}</tbody></table>${s.V.porzioni > 0 && s.V.fuori ? `<p class="picc">${s.V.fuori === 1 ? '1 piatto venduto non conta' : s.V.fuori + ' piatti venduti non contano'} nel food cost sulle vendite: ${s.V.fuori === 1 ? 'è incompleto o senza prezzo' : 'sono incompleti o senza prezzo'}.</p>` : ''}
-    <h2>Allergeni</h2><table><tbody>${s.P.map(p => `<tr><td><b>${esc(p.nome)}</b></td><td>${(a => motivoAllergeni(a) ? '<b>' + esc(testoAllergeni(a)) + '</b>' : esc(testoAllergeni(a)))(M.allergeni(p.id))}</td></tr>`).join('')}</tbody></table><p>Controllati da ______________________ Data ______________</p><p class="picc">${esc(AVVISO_ALLERGENI)}</p>${piede()}`;
+    <h2>Allergeni</h2><table><tbody>${s.P.map(p => `<tr><td><b>${esc(p.nome)}</b></td><td>${(a => motivoAllergeni(a) ? '<b>' + esc(testoAllergeni(a)) + '</b>' : esc(testoAllergeni(a)))(M.allergeni(p.id))}</td></tr>`).join('')}</tbody></table>${s.P.some(notaExtra) ? '<p>' + esc(notaExtra(s.P.find(notaExtra))) + '</p>' : ''}<p>Controllati da ______________________ Data ______________</p><p class="picc">${esc(AVVISO_ALLERGENI)}</p>${piede()}`;
   print();
 }
 
@@ -933,25 +989,39 @@ async function backup() {
   const f = fileCopia(); scarica(f, f.name); fattaCopia(); toast('Copia scaricata: ' + f.name + '. Controlla che il file ci sia, poi mettilo al sicuro fuori da questo dispositivo.');
 }
 async function condividi() { try { const f = fileCopia(); await navigator.share({ files: [f], title: 'Copia Food cost SOS Cucina' }); fattaCopia(); toast('Copia fatta.'); return 'ok'; } catch (e) { return e && e.name === 'AbortError' ? 'annullato' : 'errore'; } }
-function unisci(B) {
+// due copie della stessa ricetta: ingredienti diversi contano per costo e allergeni, dosi diverse solo per il costo
+function confronta(e, r, B) {
+  const nomi = (x, D) => new Map(x.righe.map(y => { const v = (y.tipo === 'ing' ? D.ing : D.ric).find(z => z.id === y.ref); return [min(v ? v.nome : y.era || '?'), v ? v.nome : y.era || 'voce eliminata']; }));
+  const a = nomi(e, S), b = nomi(r, B), piu = [...b].filter(([k]) => !a.has(k)).map(x => x[1]), meno = [...a].filter(([k]) => !b.has(k)).map(x => x[1]);
+  const dosi = (x, D) => x.righe.map(y => { const v = (y.tipo === 'ing' ? D.ing : D.ric).find(z => z.id === y.ref); return min(v ? v.nome : '') + '|' + (INB[y.un] ? Math.round(y.q * INB[y.un] * 1e4) / 1e4 + FC.FAMU[y.un] : y.q + y.un); }).sort().join(';') + '|' + (x.porzioni || '') + '|' + (x.resa ? x.resa.q + x.resa.un : '');
+  if (piu.length || meno.length) return { t: ['Nell\'altra copia questa ricetta ha ingredienti diversi:' + (piu.length ? ' in più ' + piu.join(', ') : '') + (piu.length && meno.length ? ';' : '') + (meno.length ? ' senza ' + meno.join(', ') : '') + '. Qui è rimasta la tua: correggila se serve.'], costo: false, all: true };
+  return dosi(e, S) !== dosi(r, B) ? { t: ['Nell\'altra copia questa ricetta ha dosi, porzioni o resa diverse. Qui sono rimaste le tue: correggile se serve.'], costo: false, all: false } : null;
+}
+let diverse = [], fuoriU = 0;
+function unisci(B, codOk) {
+  diverse = []; fuoriU = 0;
+  for (const r of B.ric) { const e = S.ric.find(x => uguale(x.nome, r.nome)); if (e && e.tipo !== r.tipo) r.nome = r.nome.slice(0, 60) + (r.tipo === 'sub' ? ' (prep base)' : ' (piatto)'); }
   const diversi = []; if (!sbloccata && B.meta.codice) S.meta.codice = B.meta.codice;
-  const mF = {}, mI = {}, mR = {}, nuove = [], clona = x => JSON.parse(JSON.stringify(x)), libero = (L, id) => L.some(x => x.id === id) ? nid() : id;
+  const mF = {}, mI = {}, mR = {}, nuove = [], conf2 = [], clona = x => JSON.parse(JSON.stringify(x)), libero = (L, id) => L.some(x => x.id === id) ? nid() : id;
   for (const f of B.forn) { const e = S.forn.find(x => uguale(x.nome, f.nome)); if (e) mF[f.id] = e.id; else { const n = clona(f); n.id = libero(S.forn, f.id); S.forn.push(n); mF[f.id] = n.id; } }
   for (const i of B.ing) { const e = S.ing.find(x => uguale(x.nome, i.nome)); if (e) { mI[i.id] = e.id; if (e.all.stato !== 'nc' && i.all.stato !== 'nc' && firmaAll(e.all) !== firmaAll(i.all)) { e.all = { stato: 'nc' }; diversi.push(e.nome); } } else { const n = clona(i); n.id = libero(S.ing, i.id); n.forn = mF[i.forn] || null; S.ing.push(n); mI[i.id] = n.id; } }
-  for (const r of B.ric) { const e = S.ric.find(x => uguale(x.nome, r.nome)); if (e) mR[r.id] = e.id; else { const n = clona(r); n.id = libero(S.ric, r.id); if (!uguale((B.meta || {}).periodo || '', S.meta.periodo || '')) n.vendute = null; S.ric.push(n); nuove.push(n); mR[r.id] = n.id; } }
+  for (const r of B.ric) { const e = S.ric.find(x => uguale(x.nome, r.nome)); if (e) { mR[r.id] = e.id; let v = es(e) ? null : confronta(e, r, B); if (r.rivedi && !es(e)) v = v ? { t: [...r.rivedi.t, ...v.t], costo: r.rivedi.costo, all: r.rivedi.all || v.all } : r.rivedi; if (v) { conf2.push([e, v]); diverse.push(e.nome); } } else if (!codOk && r.tipo === 'piatto' && !es(r) && oltre(1)) fuoriU++; else { const n = clona(r); n.id = libero(S.ric, r.id); if (!uguale((B.meta || {}).periodo || '', S.meta.periodo || '')) n.vendute = null; S.ric.push(n); nuove.push(n); mR[r.id] = n.id; } }
+  for (const [e, v] of conf2) e.rivedi = e.rivedi ? { t: [...new Set([...e.rivedi.t, ...v.t])], costo: e.rivedi.costo || v.costo, all: e.rivedi.all || v.all } : v;
   for (const n of nuove) for (const x of n.righe) x.ref = (x.tipo === 'ing' ? mI : mR)[x.ref] || x.ref;
-  for (const m of B.menu) if (!S.menu.some(x => uguale(x.nome, m.nome))) { const n = clona(m); n.id = libero(S.menu, m.id); n.piatti = n.piatti.map(id => mR[id]).filter(Boolean); S.menu.push(n); }
+  for (const m of B.menu) { const e = S.menu.find(x => uguale(x.nome, m.nome)); if (e) e.piatti = [...new Set([...e.piatti, ...m.piatti.map(id => mR[id]).filter(Boolean)])]; else { const n = clona(m); n.id = libero(S.menu, m.id); n.piatti = n.piatti.map(id => mR[id]).filter(Boolean); S.menu.push(n); } }
   return diversi;
 }
 $('fileRip').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
     const x = JSON.parse(await f.text()), d = x && x.dati ? x.dati : x;
-    if (!d || !Array.isArray(d.ing) || !Array.isArray(d.forn)) throw new Error('formato');
-    const B = migra(d), prima = foto(), ho = S.ing.length || S.ric.length;
+    if (!d || !Array.isArray(d.ing) || !Array.isArray(d.forn) || (x.app && x.app !== 'soscucina-foodcost')) throw new Error('formato');
+    const voci = o => ['ing', 'ric', 'menu', 'forn'].reduce((n, k) => n + (Array.isArray(o[k]) ? o[k].length : 0), 0), tutte = voci(d);
+    const B = migra(d), perse = tutte - voci(B); if (!voci(B)) return toast('Questa copia è vuota: non la ripristino. I tuoi dati sono come prima.');
+    const prima = foto(), ho = S.ing.length || S.ric.length;
     const dopo = t => { salva(); vai('home'); toast(t, () => torna(prima)); };
-    chiedi('Ripristinare questa copia?', `<p style="margin:0 0 8px">Nel file${x.quando ? ' del ' + dt(String(x.quando).slice(0, 10)) : ''}: <b>${plur(B.ing.length, 'ingrediente', 'ingredienti')}, ${plur(B.ric.length, 'ricetta', 'ricette')}, ${plur(B.menu.length, 'menu', 'menu')}, ${plur(B.forn.length, 'fornitore', 'fornitori')}</b>.</p>${ho ? `<p style="margin:0 0 8px">Su questo dispositivo ora hai ${plur(S.ing.length, 'ingrediente', 'ingredienti')} e ${plur(S.ric.length, 'ricetta', 'ricette')}.</p><p style="margin:0"><b>Sostituisci</b> cancella i dati di adesso e mette quelli del file. <b>Unisci</b> aggiunge solo ciò che manca: se un nome c'è già, resta quello che hai ora.</p>` : ''}<p class="nota">Dopo il ripristino ricontrolla le ricette con allergeni incompleti.</p>`,
-      ho ? [{ t: 'Unisci', f: () => { const D = unisci(B); dopo('Copia unita ai dati di adesso.' + (D.length ? ' Allergeni diversi tra le due copie, tornati «da compilare»: ' + D.slice(0, 5).join(', ') + (D.length > 5 ? ' e altri ' + (D.length - 5) : '') + '.' : '')); } }, { t: 'Sostituisci tutto', pri: true, f: () => { conCodice(B); S = B; dopo('Copia ripristinata.'); } }] : [{ t: 'Ripristina', pri: true, f: () => { conCodice(B); S = B; dopo('Copia ripristinata.'); } }]);
+    chiedi('Ripristinare questa copia?', `<p style="margin:0 0 8px">Nel file${x.quando ? ' del ' + dt(String(x.quando).slice(0, 10)) : ''}: <b>${plur(B.ing.length, 'ingrediente', 'ingredienti')}, ${plur(B.ric.length, 'ricetta', 'ricette')}, ${plur(B.menu.length, 'menu', 'menu')}, ${plur(B.forn.length, 'fornitore', 'fornitori')}</b>.</p>${ho ? `<p style="margin:0 0 8px">Su questo dispositivo ora hai ${plur(S.ing.length, 'ingrediente', 'ingredienti')} e ${plur(S.ric.length, 'ricetta', 'ricette')}.</p><p style="margin:0"><b>Sostituisci</b> cancella i dati di adesso e mette quelli del file. <b>Unisci</b> aggiunge solo ciò che manca: se un nome c'è già, resta quello che hai ora. Ai menu con lo stesso nome aggiunge i piatti che mancano. Se una ricetta o gli allergeni sono diversi tra le due copie, te lo segnala: li ricontrolli tu.</p>` : ''}${perse > 0 ? `<p class="avv ar" style="margin:8px 0 0">${perse === 1 ? 'Una voce del file non si legge: resterà' : perse + ' voci del file non si leggono: resteranno'} fuori.</p>` : ''}<p class="nota">Dopo il ripristino ricontrolla le ricette con allergeni incompleti.</p>`,
+      ho ? [{ t: 'Unisci', f: async () => { const D = unisci(B, !!B.meta.codice && await FCCOD.valido(B.meta.codice)); dopo('Copia unita ai dati di adesso.' + (D.length ? ' Allergeni diversi tra le due copie, tornati «da compilare»: ' + D.slice(0, 5).join(', ') + (D.length > 5 ? ' e altri ' + (D.length - 5) : '') + '.' : '') + (fuoriU ? ' ' + (fuoriU === 1 ? 'Un piatto nuovo è rimasto' : fuoriU + ' piatti nuovi sono rimasti') + ' fuori: oltre ' + FCCOD.GRATIS + ' serve il codice.' : '') + (diverse.length ? ' Ricette diverse tra le due copie, da controllare: ' + diverse.slice(0, 5).join(', ') + (diverse.length > 5 ? ' e altre ' + (diverse.length - 5) : '') + '.' : '')); } }, { t: 'Sostituisci tutto', pri: true, f: () => { conCodice(B); S = B; dopo('Copia ripristinata.'); } }] : [{ t: 'Ripristina', pri: true, f: () => { conCodice(B); S = B; dopo('Copia ripristinata.'); } }]);
   } catch (err) { toast('Questo file non è una copia di Food cost SOS Cucina.'); }
 });
 const csv = R => '\uFEFF' + R.map(r => r.map(c => { c = String(c ?? ''); return /[";\n\r]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(';')).join('\r\n');
@@ -969,7 +1039,7 @@ function csvRic() {
     const c = M.ricetta(r.id), a = M.allergeni(r.id), sub = r.tipo === 'sub', v = sub ? (c.costoUnita != null ? c.costoUnita * FAM[c.fam].base : null) : c.costoPorzione;
     R.push([r.nome, sub ? 'prep base' : 'piatto', sub ? (c.resaBase ? qb(c.resaBase, c.fam) : '') : nP(r.porzioni), n2(c.totale), n2(v), nP(v), sub ? '€/' + FAM[c.fam || 'g'].et : '€ a porzione', sub ? '' : n2(r.prezzo), sub ? '' : nP(r.iva >= 0 && r.iva != null ? r.iva : M.imp.iva), sub ? '' : n2(c.netto), sub ? '' : n2(c.fc), sub ? '' : n2(c.margine), sub ? '' : nP(r.vendute), c.ok ? 'completa' : 'INCOMPLETA: ' + c.errori.join('; '), testoAllergeni(a)]);
   }
-  R.push([], ['Prezzi di acquisto IVA esclusa. Esportato il ' + dt(oggi()) + ' da Food cost SOS Cucina.'], ['Allergeni: ' + AVVISO_ALLERGENI]);
+  R.push([], ['Prezzi di acquisto IVA esclusa. Esportato il ' + dt(oggi()) + ' da Food cost SOS Cucina.'], ['Allergeni: ' + AVVISO_ALLERGENI], ...(S.ric.some(notaExtra) ? [[notaExtra(S.ric.find(notaExtra))]] : []));
   scarica(new Blob([csv(R)], { type: 'text/csv;charset=utf-8' }), 'ricette-' + oggi() + '.csv');
 }
 /* ---------- importa da Excel, Word o CSV (la lettura del file sta in importa.js) ---------- */
@@ -994,7 +1064,7 @@ $('fileImp').addEventListener('change', async e => {
     $('impFile').textContent = x.tipo + ' · ' + f.name;
     $('impTab').innerHTML = T.map((t, i) => `<option value="${i}">${esc(t.nome)} (${plur(t.righe.length, 'riga', 'righe')})</option>`).join('') + (T.length > 1 ? `<option value="tutti">Tutti insieme (${T.length})</option>` : '');
     $('boxTab').hidden = T.length < 2;
-    scegliTab(); $('dImp').showModal(); $('dImp').scrollTop = 0;
+    viaToast(); scegliTab(); $('dImp').showModal(); $('dImp').scrollTop = 0;
   } catch (err) { no(ERR_IMP[err && err.message] || ERR_IMP.formato); }
 });
 // nuova tabella scelta: l'app prova a capire da sola cosa contiene e quali sono le colonne
@@ -1054,30 +1124,33 @@ function leggiImp() {
 }
 // scrive in S le voci lette e conta cosa è cambiato. Chi chiama decide se salvare o tornare indietro.
 function applicaImp(d) {
-  const n = { nuovi: 0, agg: 0, uguali: 0, ricN: 0, ricS: 0, righe: 0, senzaPrezzo: 0, senzaPorz: 0, salt: [], saltate: [] }, giriPrima = S.ric.filter(r => M.ricetta(r.id).ciclo).length, mieiPrima = piattiMiei();
+  const n = { nuovi: 0, agg: 0, uguali: 0, ricN: 0, ricS: 0, righe: 0, senzaPrezzo: 0, senzaPorz: 0, fuori: 0, salt: [], saltate: [], simili: new Map(), daCtrl: 0 }, listino = d.tipo === 'ric' ? S.ing.filter(i => !es(i) && i.acq.prezzo > 0) : [], giriPrima = S.ric.filter(r => M.ricetta(r.id).ciclo).length, mieiPrima = piattiMiei(), perN = new Map(); for (const i of S.ing) if (!perN.has(min(i.nome))) perN.set(min(i.nome), i);
   for (const v of d.ing) {
-    const i = S.ing.find(x => uguale(x.nome, v.nome));
+    const i = perN.get(min(v.nome));
     if (i && i.fam !== v.fam && !erroreIngrediente(i)) { n.salt.push({ dove: 'riga ' + v.riga, perche: v.nome + ': nell\'app è ' + FAMN[i.fam] + ', nel file è ' + FAMN[v.fam] + '. Correggilo a mano.' }); continue; }
     const forn = v.forn ? fornitore(v.forn) : i ? i.forn : null;
-    const o = { nome: i ? i.nome : v.nome, fam: v.fam, scarto: v.scarto ?? (i ? i.scarto || 0 : 0), dens: i ? i.dens : null, pesoPz: i ? i.pesoPz : null, acq: v.acq };
+    const o = { nome: i ? i.nome : v.nome, fam: v.fam, scarto: v.scarto ?? (i ? i.scarto || 0 : 0), dens: i ? i.dens : null, pesoPz: (i && i.pesoPz) || v.pesoPz || null, acq: v.acq };
     const cat = v.cat ? tipoGiusto(v.cat) : undefined; if (cat !== undefined) o.cat = cat;
     const stesso = i && JSON.stringify([i.acq, i.fam]) === JSON.stringify([o.acq, o.fam]);
     if (stesso && (i.scarto || 0) === o.scarto && i.forn === forn && (cat === undefined || cat === (i.cat || ''))) { n.uguali++; continue; }
-    scrivi(o, stesso ? i.data : oggi(), forn, i); if (i) n.agg++; else n.nuovi++;
+    scrivi(o, stesso ? i.data : oggi(), forn, i); if (i) n.agg++; else { n.nuovi++; perN.set(min(o.nome), S.ing.at(-1)); }
   }
   for (const r of d.ric) {
     const e = S.ric.find(x => uguale(x.nome, r.nome)), sub = e ? e.tipo === 'sub' : IMP.cosa === 'sub';
     if (e && !IMP.sost) { n.salt.push({ dove: r.nome, perche: 'c\'è già una ricetta con questo nome' }); n.saltate.push(min(r.nome)); continue; }
+    if (!e && !sub && oltre(1)) { n.fuori++; n.salt.push({ dove: r.nome, perche: 'oltre i ' + FCCOD.GRATIS + ' piatti gratis serve il codice di sblocco' }); n.saltate.push(min(r.nome)); continue; }
     const righe = r.righe.map(y => {
       const s = S.ric.find(x => x.tipo === 'sub' && x !== e && uguale(x.nome, y.nome));
       if (s) return { id: nid(), tipo: 'ric', ref: s.id, q: y.q, un: y.un };
-      let i = S.ing.find(x => uguale(x.nome, y.nome));
-      if (!i) { const fam = FC.FAMU[y.un]; S.ing.push(i = { id: nid(), nome: y.nome, fam, scarto: 0, dens: null, pesoPz: null, acq: { modo: 'unit', prezzo: 0, un: FAM[fam].un[0] }, data: oggi(), forn: null, all: { stato: 'nc' }, storico: [] }); n.senzaPrezzo++; }
+      let i = perN.get(min(y.nome));
+      if (!i) { const k = min(y.nome); if (!n.simili.has(k)) n.simili.set(k, { nome: y.nome, L: simili(y.nome, listino).map(x => [x.id, x.nome]) }); if (IMP.abb && IMP.abb[k]) i = ing(IMP.abb[k]); }
+      if (!i) { const fam = FC.FAMU[y.un]; S.ing.push(i = { id: nid(), nome: y.nome, fam, scarto: 0, dens: null, pesoPz: null, acq: { modo: 'unit', prezzo: 0, un: FAM[fam].un[0] }, data: oggi(), forn: null, all: { stato: 'nc' }, storico: [] }); perN.set(min(y.nome), i); n.senzaPrezzo++; }
       return { id: nid(), tipo: 'ing', ref: i.id, q: y.q, un: y.un };
     });
-    if (e) { e.righe = righe; if (!sub && r.porz > 0) e.porzioni = r.porz; if (!sub && r.vend > 0) e.prezzo = r.vend; n.ricS++; }
+    const F = r.fuori || [], riv = F.length ? { t: ['Dal file non sono entrate queste righe: ' + F.map(x => x.t).join('; ') + '. Aggiungi a mano quelle che servono.'], costo: F.some(x => !x.qb), all: true } : null; if (riv) n.daCtrl++;
+    if (e) { e.righe = righe; if (riv) e.rivedi = riv; else delete e.rivedi; if (!sub && r.porz > 0) e.porzioni = r.porz; if (!sub && r.vend > 0) e.prezzo = r.vend; n.ricS++; }
     else {
-      S.ric.push({ id: nid(), nome: r.nome, tipo: sub ? 'sub' : 'piatto', porzioni: sub ? null : r.porz > 0 ? r.porz : 1, resa: sub ? { q: null, un: 'kg' } : null, varie: sub ? 0 : S.imp.varie, iva: S.imp.iva, prezzo: !sub && r.vend > 0 ? r.vend : null, pesoCotto: null, dens: null, proc: '', righe, creata: oggi() });
+      S.ric.push({ id: nid(), nome: r.nome, tipo: sub ? 'sub' : 'piatto', porzioni: sub ? null : r.porz > 0 ? r.porz : 1, resa: sub ? { q: null, un: 'kg' } : null, varie: sub ? 0 : S.imp.varie, iva: S.imp.iva, prezzo: !sub && r.vend > 0 ? r.vend : null, pesoCotto: null, dens: null, proc: '', righe, creata: oggi(), ...(riv ? { rivedi: riv } : {}) });
       n.ricN++; if (!sub && !(r.porz > 0)) n.senzaPorz++;
     }
     n.righe += righe.length;
@@ -1099,19 +1172,27 @@ function esitoImp() {
   if (n) d.note = d.note.filter(s => !s.ric || !n.saltate.includes(min(s.ric))); // niente da controllare in una ricetta che non entra
   let h = d.err ? '<b>' + esc(d.err) + '</b>' : '<b>Se importi:</b> ' + esc(testoImp(d, n)) + '.';
   if (n && n.giri > 0) h += '<br><b class="ko">Attenzione:</b> con questa importazione ' + (n.giri === 1 ? 'una ricetta resterebbe incompleta' : n.giri + ' ricette resterebbero incomplete') + ' per un giro tra prep base (una contiene l\'altra, e ci vanno di mezzo anche i piatti che le usano), finché non togli una delle due righe.';
-  if (n && n.troppi) h += '<br><b class="ar">Così avresti più di ' + FCCOD.GRATIS + ' piatti: serve il codice di sblocco.</b> Lo scrivi in «Dati». Il listino e le prep base si importano sempre.';
+  if (n && n.fuori) h += '<br><b class="ar">' + (n.fuori === 1 ? 'Un piatto resta' : n.fuori + ' piatti restano') + ' fuori: oltre ' + FCCOD.GRATIS + ' piatti serve il codice di sblocco.</b> Lo scrivi in «Dati». Il listino e le prep base si importano sempre.';
   if (d.larghe) h += '<br><b class="ar">Il file ha più di 40 colonne: ho letto solo le prime 40.</b> Se i dati che servono stanno più a destra, sposta le colonne.';
   if (d.tagliato) h += '<br><b class="ar">Il file è molto lungo: ho letto solo le prime 3000 righe.</b> Per il resto, dividilo in più file.';
   if (d.note.length) h += `<details open style="margin-top:8px"><summary><b>${plur(d.note.length, 'riga da controllare', 'righe da controllare')}</b></summary><ul style="margin:6px 0 0;padding-left:20px">${d.note.slice(0, 40).map(s => `<li>${esc(s.dove)}: ${esc(s.perche)}</li>`).join('')}</ul></details>`;
   if (n && n.senzaPrezzo) h += '<br>Gli ingredienti senza prezzo li trovi in «Ingredienti»: finché non scrivi il prezzo, le ricette che li usano restano incomplete.';
   if (n && n.senzaPorz) h += '<br>' + (n.senzaPorz === 1 ? 'Un piatto non ha' : n.senzaPorz + ' piatti non hanno') + ' le porzioni nel file: metto 1, poi correggi.';
   if (n && d.tipo === 'ric' && IMP.cosa === 'sub' && n.ricN) h += '<br>Per le prep base, dopo, scrivi la resa totale: serve per il costo al kg.';
+  if (n && n.daCtrl) h += '<br><b class="ar">' + (n.daCtrl === 1 ? 'Una ricetta ha righe' : n.daCtrl + ' ricette hanno righe') + ' che non so leggere:</b> le trovi scritte dentro la ricetta, segnata «da controllare».';
+  if (IMP.T.some(t => (t.righe.slice(0, 15) || []).some(r => r.some(v => /^allergen/i.test(String(v ?? '').trim()))))) h += '<br>La colonna degli allergeni non si importa: si compilano leggendo l\'etichetta, ingrediente per ingrediente.';
   if (salt.length) h += `<details style="margin-top:8px"><summary><b>${plur(salt.length, 'riga saltata', 'righe saltate')}</b>: guarda perché</summary><ul style="margin:6px 0 0;padding-left:20px">${salt.slice(0, 60).map(s => `<li>${esc(s.dove)}: ${esc(s.perche)}</li>`).join('')}${salt.length > 60 ? '<li>… e altre ' + (salt.length - 60) + '</li>' : ''}</ul></details>`;
+  const V = n ? [...n.simili].filter(([, x]) => x.L.length).slice(0, 80) : [], chiave = V.map(x => x[0]).join('|');
+  if (IMP.abbK !== chiave) { // si ridisegna solo se cambiano i nomi, per non perdere il punto mentre si sceglie
+    IMP.abbK = chiave;
+    $('impAbb').innerHTML = V.length ? `<details open><summary><b>${plur(V.length, 'ingrediente ha', 'ingredienti hanno')} un nome diverso nel tuo listino?</b></summary><p class="nota" style="margin:6px 0 10px">Se è la stessa cosa sceglila qui: la ricetta prende prezzo e allergeni già scritti. Se no, si crea un ingrediente nuovo senza prezzo.</p><div style="display:grid;gap:10px">${V.map(([k, x], j) => `<div><label for="abb${j}">${esc(x.nome)}</label><select id="abb${j}" data-abb="${esc(k)}"><option value="">Crea un ingrediente nuovo</option>${x.L.map(([id, m]) => `<option value="${esc(id)}"${(IMP.abb || {})[k] === id ? ' selected' : ''}>È «${esc(m)}»</option>`).join('')}</select></div>`).join('')}</div></details>` : '';
+  }
   $('impEsito').innerHTML = h; $('impVai').disabled = !(n && n.fatto && !n.troppi);
 }
 $('fImp').addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'impTab') return scegliTab();
+  if (t.dataset.abb) { (IMP.abb = IMP.abb || {})[t.dataset.abb] = t.value; return esitoImp(); }
   scelteImp();
   if (t.id === 'iTesta') { IMP.g.testa = +t.value; campiImp(); } else if (t.name === 'itipo') campiImp();
   esitoImp();
@@ -1162,19 +1243,29 @@ const AZ = {
   modRic: () => apriRic(curR), riga: () => apriRiga(null),
   alVolo: () => apri(null, $('qriga').value.trim(), true),
   duplica: () => { salvaProc(); const r = ric(curR); if (r.tipo === 'piatto' && !es(r) && oltre(1)) return chiediCodice(); const n = JSON.parse(JSON.stringify(r)); n.id = nid(); let k = 1, nome; do { nome = senzaEs(r.nome) + ' (copia' + (k > 1 ? ' ' + k : '') + ')' + (es(r) ? FCES.SUF : ''); k++; } while (S.ric.some(x => uguale(x.nome, nome))); n.nome = nome; n.righe.forEach(x => x.id = nid()); n.vendute = null; S.ric.push(n); salva(); vai('det', n.id); toast('Creata: ' + nome); },
-  viaRic: () => { const r = ric(curR), U = M.usi('ric', r.id).length; chiedi('Eliminare ' + r.nome + '?', `<p style="margin:0">${U ? '<b>È usata in ' + plur(U, 'ricetta', 'ricette') + '</b>: resteranno incomplete finché non la sostituisci. ' : ''}Viene tolta anche dai menu.</p>`, [{ t: 'Elimina', via: true, f: () => { const f = foto(); S.ric = S.ric.filter(x => x !== r); for (const m of S.menu) m.piatti = m.piatti.filter(id => id !== r.id); salva(); vai('ric'); toast('Eliminata: ' + r.nome, () => torna(f)); } }]); },
+  viaRic: () => { const r = ric(curR), U = M.usi('ric', r.id).length; chiedi('Eliminare ' + r.nome + '?', `<p style="margin:0">${U ? '<b>È usata in ' + plur(U, 'ricetta', 'ricette') + '</b>: resteranno incomplete finché non la sostituisci. ' : ''}Viene tolta anche dai menu. Puoi annullare solo nei secondi subito dopo.</p>`, [{ t: 'Elimina', via: true, f: () => { const f = foto(); segnaVia('ric', r.id, r.nome); S.ric = S.ric.filter(x => x !== r); for (const m of S.menu) m.piatti = m.piatti.filter(id => id !== r.id); salva(); vai('ric'); toast('Eliminata: ' + r.nome, () => torna(f)); } }]); },
   codice: usaCodice, copiaElenco: async () => !daSist ? toast('Non mancano dati: nell\'elenco ci sono solo food cost da rivedere.') : toast(await copia('Food cost · da sistemare, ' + dt(oggi()) + '\n\n' + daSist) ? 'Elenco copiato: incollalo in un messaggio o in un foglio.' : 'Non sono riuscito a copiare: questo browser non lo permette.'),
   vendite: () => apriVend(vista === 'mdet' ? curM : TUTTI), prezzi: () => apriPrezzi(vista === 'home'), scala: () => apriScala(),
   nuovoMenu: () => apriMenu(null), modMenu: () => apriMenu(curM), piatti: apriPiatti,
   viaMenu: () => { const m = menu(curM); chiedi('Eliminare ' + m.nome + '?', '<p style="margin:0">I piatti restano in «Ricette».</p>', [{ t: 'Elimina', via: true, f: () => { const f = foto(); S.menu = S.menu.filter(x => x !== m); salva(); vai('menu'); toast('Eliminato: ' + m.nome, () => torna(f)); } }]); },
+  rivisto: () => { const f = foto(), r = ric(curR); delete r.rivedi; salva(); disegna(); toast('Segnata come controllata.', () => torna(f)); },
   viaFor: () => { const f = foto(), n = curF.nome; S.forn = S.forn.filter(x => x !== curF); salva(); $('dFor').close(); disegna(); toast('Eliminato: ' + n, () => torna(f)); }
 };
+// le dosi erano per 4 e ora le porzioni sono 30: senza questa domanda il costo a porzione diventa piccolissimo e sembra buono
+function cambiaPorzioni(r, n, fine) {
+  const p = r.porzioni; if (!(p > 0) || !(n > 0) || n === p || !r.righe.length) return false;
+  const k = n / p, y = it(p, 0, 2), z = it(n, 0, 2);
+  chiedi('Da ' + y + ' a ' + z + ' porzioni', `<p style="margin:0 0 8px">Le dosi scritte nella ricetta sono per ${y} o per ${z} porzioni?</p><p class="nota" style="margin:0">Se ti servono ${z} porzioni solo una volta, premi «Annulla» e usa «Scala le dosi»: la ricetta resta com'è.</p>`, [
+    { t: 'Per ' + z + ': lascia le dosi', f: () => { r.porzioni = n; fine(); toast('Porzioni: ' + z + '. Dosi non cambiate.'); } },
+    { t: 'Per ' + y + ': cambia le dosi', pri: true, f: () => { const f = foto(); r.righe.forEach(x => { x.q = Math.round(x.q * k * 1000) / 1000 || x.q * k; }); r.porzioni = n; fine(); toast('Ora la ricetta è per ' + z + ' porzioni, con le dosi cambiate.', () => torna(f)); } }]);
+  return true;
+}
 const chiudiTutti = () => document.querySelectorAll('dialog[open]').forEach(d => d.close());
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
   if (d.v) { chiudiTutti(); vai(d.v); }
   else if (d.chiudi !== undefined) { const g = b.closest('dialog'); if (g.id === 'dIng') viaBozza(); g.close(); }
-  else if (d.sc) { const [t, id] = d.sc.split(':'); scegli(t, id); }
+  else if (d.sc) { if (Date.now() - apertaRiga < 350) return; const [t, id] = d.sc.split(':'); scegli(t, id); }
   else if (d.riga) apriRiga(d.riga);
   else if (d.r) { chiudiTutti(); viaBozza(); vai('det', d.r); }
   else if (d.m) { daHome = vista === 'home'; ordM = 'menu'; vai('mdet', d.m); }
@@ -1193,13 +1284,15 @@ document.addEventListener('change', e => {
     el.setAttribute('aria-invalid', String(!ok)); if (!ok) return toast('Valore non valido: scrivi un numero.');
     S.imp[k] = v; salva(); return;
   }
+  if (el.id === 'c-prezzo' && el.value.trim() && !(num(el.value) > 0)) { const r = ric(curR); if (r) { el.value = campo(r.prezzo); return toast('Scrivi un prezzo più alto di zero. Ho rimesso il valore di prima.'); } }
   if (el.dataset.c) {
     const r = ric(curR), c = el.dataset.c; if (!r) return;
     if (c === 'resaun') { r.resa = r.resa || { q: null }; r.resa.un = el.value; }
     else {
-      const t = el.value.trim(), v = num(t), ok = !t || (c === 'vendute' ? v >= 0 && v <= 1e6 && Number.isInteger(v) : c === 'iva' || c === 'varie' ? v >= 0 && v < 100 : v > 0);
-      el.setAttribute('aria-invalid', String(!ok)); if (!ok) return toast(c === 'vendute' ? 'Scrivi un numero intero di porzioni, oppure lascia vuoto.' : 'Valore non valido: scrivi un numero.');
+      const t = el.value.trim(), v = c === 'resaq' ? numUn(t, (r.resa || {}).un || 'kg') : num(t), ok = !t || (c === 'vendute' ? v >= 0 && v <= 1e6 && Number.isInteger(v) : c === 'iva' || c === 'varie' ? v >= 0 && v < 100 : v > 0);
+      if (!ok) { el.value = campo(c === 'resaq' ? r.resa && r.resa.q : r[c]); return toast((c === 'vendute' ? 'Le porzioni vendute sono un numero intero.' : c === 'iva' || c === 'varie' ? 'Scrivi un numero da 0 a 99.' : 'Scrivi un numero più alto di zero.') + ' Ho rimesso il valore di prima.'); }
       const val = t ? v : null;
+      if (c === 'porzioni' && val && cambiaPorzioni(r, val, () => { salva(); disegna(); })) { el.value = campo(r.porzioni); return; }
       if (c === 'resaq') { r.resa = r.resa || { un: 'kg' }; r.resa.q = val; } else r[c] = val;
     }
     salva(); aggDet();
@@ -1213,10 +1306,11 @@ document.addEventListener('input', e => {
   else if (id === 'detProc') { clearTimeout(tProc); tProc = setTimeout(salvaProc, 700); }
 });
 // campo numerico già pieno («1», «0», un prezzo): al primo tocco si seleziona tutto, così chi scrive 30 ottiene 30 e non 130
-let daSel = null;
+let daSel = null, toccato = null;
 const selTutto = e => { try { e.select(); } catch (_) {} };
-document.addEventListener('focusin', e => { const t = e.target; daSel = t.matches && t.matches('input[inputmode=decimal]') && t.value ? t : null; if (daSel) selTutto(t); });
-document.addEventListener('click', e => { if (daSel && e.target === daSel && daSel.selectionStart === daSel.selectionEnd) selTutto(daSel); daSel = null; });
+document.addEventListener('pointerdown', e => { const t = e.target; if (t === document.activeElement && t !== toccato && t.matches('input[inputmode=decimal]') && t.value && t.selectionStart === 0 && t.selectionEnd === t.value.length) daSel = t; });
+document.addEventListener('focusin', e => { toccato = null; const t = e.target; daSel = t.matches && t.matches('input[inputmode=decimal]') && t.value ? t : null; if (daSel) selTutto(t); });
+document.addEventListener('click', e => { const d = daSel; if (d && e.target === d && (d.selectionStart === d.selectionEnd || d.selectionEnd - d.selectionStart === d.value.length)) { selTutto(d); setTimeout(() => { if (document.activeElement === d) selTutto(d); }); } if (e.target === document.activeElement) toccato = e.target; daSel = null; });
 // aprendo gli allergeni si portano in vista: sotto c'è la barra fissa
 $('dettAll').querySelector('summary').addEventListener('click', () => setTimeout(() => { if ($('dettAll').open) $('dettAll').scrollIntoView({ block: 'start' }); }, 30));
 addEventListener('pagehide', salvaProc);
@@ -1225,7 +1319,14 @@ document.querySelectorAll('dialog').forEach(d => d.addEventListener('cancel', ()
 // la stessa app aperta in un'altra scheda (o installata) ha salvato: si prendono i suoi dati, per non sovrascriverli con quelli vecchi
 addEventListener('storage', e => {
   if (e.key !== K || !e.newValue) return;
-  try { const x = JSON.parse(e.newValue); if (!(x && Array.isArray(x.ing) && Array.isArray(x.forn))) return; clearTimeout(tProc); chiudiTutti(); viaBozza(); S = migra(x); M = motore(S); if (S.meta.codice !== codVisto) controllaCodice(); disegna(); toast('Dati aggiornati da un\'altra scheda.' + (Object.keys(PZ).some(k => String(PZ[k]).trim()) || Object.keys(VB).length ? ' I numeri che stavi scrivendo sono rimasti: riapri la finestra per salvarli.' : '')); } catch (_) { /* dato non leggibile: si tiene quello che c'è */ }
+  try { const x = JSON.parse(e.newValue); if (!(x && Array.isArray(x.ing) && Array.isArray(x.forn))) return; if ($('detProc') && vista === 'det' && $('detProc').value !== (ric(curR)?.proc || '')) { const r = (x.ric || []).find(r => r && r.id === curR); if (r) r.proc = $('detProc').value; }
+    clearTimeout(tProc); const tieni = ['dIng', 'dRiga', 'dRic']; document.querySelectorAll('dialog[open]').forEach(d => { if (!tieni.includes(d.id)) d.close(); });
+    const gia = o => JSON.stringify(o || null), pCur = gia(cur), pMod = gia(ricMod && [ricMod.nome, ricMod.tipo, ricMod.porzioni, ricMod.resa]), rigaDi = () => rg.id ? (ric(curR) || { righe: [] }).righe.find(y => y.id === rg.id) : null, pRiga = gia(rigaDi()); let persa = '';
+    S = migra(x); M = motore(S);
+    // le finestre in cui si sta scrivendo restano aperte, agganciate ai dati nuovi; si chiudono se la voce non c'è più o è cambiata nell'altra scheda: salvarla cancellerebbe quello che è stato scritto lì
+    if (cur) { cur = ing(cur.id) || null; if ($('dIng').open && (!cur || gia(cur) !== pCur)) { persa = cur ? cur.nome : 'La voce aperta'; $('dIng').close(); } } if (ricMod) { ricMod = ric(ricMod.id) || null; if ($('dRic').open && (!ricMod || gia([ricMod.nome, ricMod.tipo, ricMod.porzioni, ricMod.resa]) !== pMod)) { persa = ricMod ? ricMod.nome : 'La voce aperta'; $('dRic').close(); } }
+    if ($('dRiga').open && (!ric(curR) || rg.id && gia(rigaDi()) !== pRiga || rg.sc && !(rg.sc.tipo === 'ing' ? ing(rg.sc.ref) : ric(rg.sc.ref)))) $('dRiga').close();
+    if (!$('dIng').open) viaBozza(); if (S.meta.codice !== codVisto) controllaCodice(); disegna(); toast('Dati aggiornati da un\'altra scheda.' + (persa ? ' «' + persa + '» è cambiato lì: riaprilo per modificarlo.' : Object.keys(PZ).some(k => String(PZ[k]).trim()) || Object.keys(VB).length ? ' I numeri che stavi scrivendo sono rimasti: riapri la finestra per salvarli.' : document.querySelector('dialog[open]') ? ' Quello che stai scrivendo è rimasto.' : '')); } catch (_) { /* dato non leggibile: si tiene quello che c'è */ }
 });
 
 /* ---------- avvio ---------- */

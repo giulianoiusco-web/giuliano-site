@@ -95,17 +95,17 @@ async function xlsx(z) {
 async function docx(z) {
   const body = tag(xml(await z.leggi('word/document.xml')), 'body')[0]; if (!body) throw new Error('formato');
   const testoP = p => { let s = ''; (function giro(e) { for (const n of e.children) { const L = n.localName; if (L === 't') s += n.textContent; else if (L === 'tab') s += '\t'; else if (L === 'br' || L === 'cr') s += '\n'; else giro(n); } })(p); return s; };
-  const tabelle = [], linee = []; let ultimo = '';
+  const tabelle = [], linee = []; let ultimo = '', porzT = null;
   (function giro(e) {
     for (const n of e.children) {
       const L = n.localName;
-      if (L === 'p') for (const s of testoP(n).split('\n')) { const x = s.trim(); linee.push(x); if (x && x.length <= 80) ultimo = x.replace(/\s+/g, ' ').replace(/:$/, ''); }
+      if (L === 'p') for (const s of testoP(n).split('\n')) { const x = s.trim(); linee.push(x); if (x && x.length <= 80) { const p = porzioniIn(x), n = p == null ? x.replace(/\s+/g, ' ').replace(/:$/, '') : senzaPorz(x); if (p != null) porzT = p; else if (!/^(ingredienti|dosi|occorrente)$/.test(senza(n))) porzT = null; else continue; if (/[a-zà-ù]{3}/i.test(n)) ultimo = n; } }
       else if (L === 'tbl') {
         const tutte = [...n.children].filter(r => r.localName === 'tr'), righe = tutte.slice(0, MAX_RIGHE).map(r => [...r.children].filter(c => c.localName === 'tc').flatMap(c => {
           const gs = tag(c, 'gridSpan')[0], largo = Math.min(gs ? +attr(gs, 'val') || 1 : 1, 10);
           return [tag(c, 'p').map(testoP).join(' ').replace(/\s+/g, ' ').trim(), ...Array(largo - 1).fill('')];
         }));
-        tabelle.push({ nome: ultimo || 'Tabella ' + (tabelle.length + 1), righe: pulisci(righe), tagliato: tutte.length > MAX_RIGHE, larghe: righe.some(r => r.length > MAX_COL) }); linee.push('');
+        tabelle.push({ nome: ultimo || 'Tabella ' + (tabelle.length + 1), porz: porzT, righe: pulisci(righe), tagliato: tutte.length > MAX_RIGHE, larghe: righe.some(r => r.length > MAX_COL) }); linee.push(''); porzT = null;
       } else if (L === 'sdt' || L === 'sdtContent') giro(n);
     }
   })(body);
@@ -135,7 +135,7 @@ function daTesto(linee) {
     else if (TEMPO.test(s)) continue;
     else if ((p = porzioniIn(s)) != null) {
       // «Tiramisù per 8 persone» è un titolo con le porzioni; «Ingredienti per 4 persone» sono solo le porzioni
-      const t0 = s.replace(/[\s,;:(–-]*(?:\bper\b\s*|\bx\s*)?\d{1,3}(?:[.,]\d+)?\s*(?:porzion|persone|coperti|pax).*$/i, '').replace(/\b(?:ingredienti|dosi|dose|occorrente|ricetta)\b/gi, ' ').replace(/^[\s:,;.–-]+|[\s:,;.–-]+$/g, '').replace(/\s+/g, ' ');
+      const t0 = senzaPorz(s);
       const u = ultima();
       if (/[a-zà-ù]{3}/i.test(t0) && !/^(?:porzion|persone|coperti|pax)/i.test(t0)) nuova(t0, p);
       else if (u) { attesa.pop(); nuova(u.s, p); }
@@ -159,6 +159,7 @@ function daTesto(linee) {
   chiudi(); return out;
 }
 // «per 4 persone», «Porzioni: 6», «10 porzioni da 150 g»: il numero scritto prima della parola vince su quello dopo; «Costo porzione 2,35» non sono porzioni
+const senzaPorz = s => s.replace(/[\s,;:(–-]*(?:\bper\b\s*|\bx\s*)?\d{1,3}(?:[.,]\d+)?\s*(?:porzion|persone|coperti|pax).*$/i, '').replace(/\b(?:ingredienti|dosi|dose|occorrente|ricetta)\b/gi, ' ').replace(/^[\s:,;.–-]+|[\s:,;.–-]+$/g, '').replace(/\s+/g, ' ');
 function porzioniIn(s) {
   const t = senza(s), m = t.match(/(\d{1,3}(?:[.,]\d+)?)\s*(?:porzion|persone|coperti|pax)/) || (/(?:cost|pes|prezz|grammatur|incidenz)\w*\W+(?:\w+\W+)?porzion/.test(t) ? null : t.match(/(?:porzion[ei]|coperti|pax|persone)\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?)(?![\d.,])(?!\s*(?:g|gr|kg|ml|cl|l|euro|€)\b)/));
   const n = m ? numero(m[1]) : NaN; return n > 0 ? n : null;
@@ -257,7 +258,7 @@ function confezione(v) {
 // l'ordine conta: il primo che corrisponde vince («Prezzo di vendita» non è il prezzo d'acquisto)
 const CAMPI = [
   ['vend', /prezzo.{0,12}(vendita|menu|carta|pubblico)|^vendita/], ['porz', /^(n\.? ?°? ?|nr\.? ?|num\w*\.? ?)?(di )?(porzion|coperti|pax)|^per quant/], ['forn', /fornitor/], ['scarto', /scart|sfrid|^resa/],
-  ['prezzo', /^(prezz|cost)\w*.{0,8}(confezion|cartone|collo|pezzo)/], ['cont', /confezion|^formato|contenuto|pezzatura|imballo/], ['ric', /^(ricett|piatt|preparazion|nome (del )?piatto|nome (della )?ricetta|scheda)/],
+  ['prezzo', /^(prezz|cost)\w*.{0,8}(confezion|cartone|collo|pezzo)/], ['cont', /confezion|^conf\b|^formato|contenuto|pezzatura|imballo/], ['ric', /^(ricett|piatt|preparazion|nome (del )?piatto|nome (della )?ricetta|scheda)/],
   ['cat', /tipolog|categori|reparto|merceolog|^famiglia|^gruppo|^settore/],
   ['un', /^(u\.? ?m\.?$|u\.? ?d\.? ?m|unita|misura)/], ['q', /quantit|^q\.? ?t|dose|dosi|^peso|grammi|^gr?\.?$|^(netto|lordo)/],
   ['prezzo', /prezz|cost|€|euro|importo/], ['nome', /ingredient|prodott|articol|descrizion|materia|^nome|^voce|denominazion|merce/]];
@@ -308,7 +309,12 @@ function ingredienti(righe, col, testa, fisso) {
     const p = numUn(pv, pP);
     if (!(p.n > 0) || p.ignota) { v.err = pv === '' ? 'manca il prezzo' : 'prezzo non leggibile («' + pv + '»)'; continue; }
     if (!pP && dubbio(pv)) v.nota = 'prezzo «' + pv + '» letto come ' + p.n.toLocaleString('it-IT') + ' € (il punto come separatore delle migliaia). Se era ' + String(pv).match(/\d+\.\d{3}/)[0].replace('.', ',') + ', correggilo';
-    const tu = col.un >= 0 ? senza(c(col.un)) : '', cv = col.cont >= 0 ? c(col.cont) : '', cf = cv !== '' ? confezione(cv) : null;
+    const tu = col.un >= 0 ? senza(c(col.un)) : '', cv = col.cont >= 0 ? c(col.cont) : ''; let cf = cv !== '' ? confezione(cv) : null;
+    if (!cf && !p.u && cv !== '' && CONF.test(tu) && numero(cv) > 0) { // «CT» e 180: il numero da solo è quanto c'è nel cartone
+      const q = numero(cv), uh = unitaIn(T[col.cont]);
+      if (uh) cf = uh.un === 'pz' ? { un: 'pz', pezzi: q, cont: 1 } : { un: uh.un, pezzi: 1, cont: tondo(q * uh.k) };
+      else if (Number.isInteger(q) && /^(conf|cf|ct|crt|cart|scat)/.test(tu)) { cf = { un: 'pz', pezzi: q, cont: 1 }; v.nota = (v.nota ? v.nota + '; ' : '') + '«' + cv + '» letto come ' + q + ' pezzi per confezione: se sono chili o litri, correggilo'; }
+    }
     if (cf && dubbio(String(cv))) v.nota = (v.nota ? v.nota + '; ' : '') + 'formato «' + cv + '» letto con il punto come separatore delle migliaia (' + String(cv).match(/\d+\.\d{3}/)[0].replace('.', '') + '). Se era ' + String(cv).match(/\d+\.\d{3}/)[0].replace('.', ',') + ', correggilo';
     let u = p.u || (tu ? unita(tu) : null);
     // il titolo dice «Prezzo al kg»: il prezzo è al chilo anche se accanto c'è la colonna del formato («25 kg»). «Prezzo al pezzo» con un formato a peso è invece il prezzo della confezione
@@ -319,7 +325,12 @@ function ingredienti(righe, col, testa, fisso) {
     else {
       u = u || (fisso ? { un: fisso, k: 1 } : null) || uTesta;
       if (!u) { v.err = 'non so a cosa si riferisce il prezzo (kg, litro o pezzo)'; continue; }
-      v.fam = FAMU[u.un]; v.acq = { modo: 'unit', prezzo: tondo(p.n / (u.k * INB[u.un]) * INB[PRINC[v.fam]]), un: PRINC[v.fam] };
+      const dn = u.un === 'pz' && u.k === 1 && !fisso ? dalNome(nome) : null;
+      if (dn) { // prezzo al pezzo e contenuto nel nome: è una confezione. Resta usabile anche a pezzi, se è a peso
+        v.fam = FAMU[dn.un]; v.acq = { modo: 'conf', prezzo: tondo(p.n), un: dn.un, pezzi: 1, cont: dn.n }; if (v.fam === 'g') v.pesoPz = tondo(dn.n * INB[dn.un]);
+        v.nota = (v.nota ? v.nota + '; ' : '') + 'dal nome leggo una confezione da ' + String(dn.n).replace('.', ',') + ' ' + dn.un;
+      } else
+      v.fam = FAMU[u.un], v.acq = { modo: 'unit', prezzo: tondo(p.n / (u.k * INB[u.un]) * INB[PRINC[v.fam]]), un: PRINC[v.fam] };
     }
     visti.set(senza(nome), k + 1);
     if (col.scarto >= 0 && c(col.scarto) !== '') {
@@ -334,37 +345,49 @@ function ingredienti(righe, col, testa, fisso) {
   }
   return out;
 }
+// «Pelati latta KG 2,5», «Olio LT 5»: quanto contiene un pezzo, se nel nome la lettura è una sola
+function dalNome(nome) {
+  const s = String(nome || ''), L = [...s.matchAll(/(?:^|[^\w.,×*\/])(\d+(?:[.,]\d+)?)\s*(kg|gr?|lt?|ml)\b/gi)].map(x => [x[1], x[2]]).concat([...s.matchAll(/\b(kg|gr?|lt?|ml)\.?\s*(\d+(?:[.,]\d+)?)(?![\w\/]|\s*[x×*])/gi)].map(x => [x[2], x[1]]))
+    .map(([n, u]) => ({ n: parseFloat(n.replace(',', '.')), un: { k: 'kg', g: 'g', l: 'l', m: 'ml' }[u[0].toLowerCase()] })).filter(x => x.n > 0);
+  return L.length && L.every(x => x.n === L[0].n && x.un === L[0].un) ? L[0] : null;
+}
 // ricette: con la colonna «ricetta» ce ne possono essere tante; senza, la tabella è una ricetta sola (nome dato da fuori)
+const TEMPI = /^(min|minut[oi]|or[ae]|h|sec|second[oi]|giorn[oi]|gradi|°c?)\.?$/;
 function ricette(righe, col, testa, nome, fisso) {
   const T = testa >= 0 ? righe[testa] : [], uTesta = col.q >= 0 ? unitaIn(T[col.q]) : null, out = [], saltate = [];
-  const apri = n => { let r = out.find(x => senza(x.nome) === senza(n)); if (!r) out.push(r = { nome: n, porz: null, vend: null, righe: [] }); return r; }, note = [];
+  const apri = n => { let r = out.find(x => senza(x.nome) === senza(n)); if (!r) out.push(r = { nome: n, porz: null, vend: null, righe: [], fuori: [] }); return r; }, note = [];
   const pQ = colPunto(righe, col.q, testa + 1), pV = colPunto(righe, col.vend, testa + 1);
   let cur = null;
+  // una riga saltata resta scritta nella ricetta: senza, il costo sembrerebbe completo. «q.b.» non cambia il costo, ma può contare per gli allergeni
+  const TIT = /^(porzion|coperti|pax|persone|procediment|preparazion|svolgiment|esecuzion|metodo|note?\b|tempo|tempi|cottura|resa)/; let proc = false;
+  const fuori = (ni, qv, tu) => { if (TIT.test(senza(ni)) || TEMPI.test(senza(tu)) || (String(qv ?? '') === '' && !tu && (proc || ni.length > 60))) return; const q = [qv, tu].map(x => String(x ?? '').trim()).filter(Boolean).join(' '); cur.fuori.push({ t: (ni + (q ? ' (' + q + ')' : '')).slice(0, 90), qb: /\bq\.?\s?b\b|quanto basta|a piacere|facoltativ/i.test(ni + ' ' + q) }); };
   if (col.ric < 0) {
     cur = apri(String(nome || 'Ricetta importata').trim().slice(0, 80));
     for (let k = 0; k < testa; k++) { const p = porzioniIn(righe[k].join(' ')); if (p) cur.porz = p; }
   }
   for (let k = testa + 1; k < righe.length; k++) {
     const R = righe[k], c = j => j >= 0 ? R[j] ?? '' : '';
-    if (col.ric >= 0) { const n = String(c(col.ric)).replace(/\s+/g, ' ').trim(); if (n) cur = apri(n.slice(0, 80)); }
+    if (col.ric >= 0) { const n = String(c(col.ric)).replace(/\s+/g, ' ').trim(); if (n) { if (!cur || senza(cur.nome) !== senza(n)) proc = false; cur = apri(n.slice(0, 80)); } }
     if (cur && col.porz >= 0 && cur.porz == null && numero(c(col.porz)) > 0) cur.porz = numero(c(col.porz));
     if (cur && col.vend >= 0 && cur.vend == null && numUn(c(col.vend), pV).n > 0) cur.vend = numUn(c(col.vend), pV).n;
     const ni = String(c(col.nome)).replace(/\s+/g, ' ').trim(), qv = c(col.q);
     if (!ni && qv === '') continue;
     if (/^(totale|tot|subtotale|costo|food ?cost|margine|prezzo|ricarico)\b/.test(senza(ni))) continue; // parola intera: «Costolette» non è un totale
     if (!cur) { saltate.push({ riga: k + 1, perche: 'manca il nome della ricetta' }); continue; }
-    if (!ni) { saltate.push({ riga: k + 1, perche: 'manca il nome dell\'ingrediente' }); continue; }
+    if (!ni) { fuori('riga senza nome', qv, col.un >= 0 ? c(col.un) : ''); saltate.push({ riga: k + 1, perche: 'manca il nome dell\'ingrediente' }); continue; }
     const q = numUn(qv, pQ);
-    if (!(q.n > 0) || q.ignota) { saltate.push({ riga: k + 1, perche: ni + ': ' + (qv === '' ? 'manca la quantità' : 'quantità non leggibile («' + qv + '»)') }); continue; }
     const tu = col.un >= 0 ? String(c(col.un)).trim() : '';
-    if (!q.u && tu && !unita(tu)) { saltate.push({ riga: k + 1, perche: ni + ': unità non riconosciuta («' + tu + '»)' }); continue; }
+    if (qv === '' && /^(procediment|preparazion|svolgiment|esecuzion)\w*\s*:?$/.test(senza(ni))) proc = true;
+    if (/^(porzion\w*|coperti|pax|persone)\s*:?$/.test(senza(ni)) && q.n > 0) { if (cur.porz == null) cur.porz = q.n; continue; }
+    if (!(q.n > 0) || q.ignota) { if (qv !== '' || tu || !/^(per|ingredient[ie]?|dosi)\b|:$/.test(senza(ni))) fuori(ni, qv, tu); saltate.push({ riga: k + 1, perche: ni + ': ' + (qv === '' ? 'manca la quantità' : 'quantità non leggibile («' + qv + '»)') }); continue; }
+    if (!q.u && tu && !unita(tu)) { fuori(ni, qv, tu); saltate.push({ riga: k + 1, perche: ni + ': unità non riconosciuta («' + tu + '»)' }); continue; }
     const u = q.u || (tu ? unita(tu) : null) || (fisso ? { un: fisso, k: 1 } : null) || uTesta;
-    if (!u) { saltate.push({ riga: k + 1, perche: ni + ': manca l\'unità' }); continue; }
+    if (!u) { fuori(ni, qv, ''); saltate.push({ riga: k + 1, perche: ni + ': manca l\'unità' }); continue; }
     if (!pQ && dubbio(qv)) note.push({ riga: k + 1, ric: cur.nome, perche: ni + ': «' + qv + '» letto come ' + q.n.toLocaleString('it-IT') + ' (il punto come separatore delle migliaia). Se era ' + String(qv).match(/\d+\.\d{3}/)[0].replace('.', ',') + ', correggi la quantità' });
     cur.righe.push({ nome: ni.slice(0, 80), q: tondo(q.n * u.k), un: u.un });
   }
   return { ricette: out.filter(r => r.righe.length), saltate, note };
 }
 
-g.FCIMP = { leggi, csv, daTesto, pulisci, numero, unita, unitaIn, numUn, confezione, indovina, ingredienti, ricette, porzioniIn, colPunto };
+g.FCIMP = { dalNome, leggi, csv, daTesto, pulisci, numero, unita, unitaIn, numUn, confezione, indovina, ingredienti, ricette, porzioniIn, colPunto };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -129,6 +129,7 @@ function motore(S) {
     }
     if (!(r.righe || []).length) { o.ok = false; o.errori.push('mancano gli ingredienti'); }
     if (o.righe.some(x => x.err)) o.errori.push('ingredienti da sistemare: ' + o.righe.filter(x => x.err).length);
+    if (r.rivedi && r.rivedi.costo) { o.ok = false; o.errori.push('righe del file da controllare'); }
     if (o.livelli > MAX_LIVELLI) { o.ok = false; o.errori.push('troppi livelli di prep base (massimo ' + MAX_LIVELLI + ')'); }
     if (o.ciclo) { o.ok = false; o.errori.push('ciclo tra prep base'); }
     if (r.tipo === 'sub') {
@@ -157,13 +158,14 @@ function motore(S) {
 
   // Unione degli allergeni su tutti i livelli. Mai «senza allergeni» se manca un dato.
   function allergeni(id) {
-    const out = { vuota: true, rotta: false, presenti: new Map(), mancanti: new Set(), nessuno: new Set(), vecchi: new Set(), senzaRighe: new Set(), completa: false };
+    const out = { vuota: true, rotta: false, presenti: new Map(), mancanti: new Set(), nessuno: new Set(), vecchi: new Set(), senzaRighe: new Set(), daRivedere: new Set(), completa: false };
     const visti = new Set();
     (function giu(rid) {
       if (visti.has(rid)) return;
       visti.add(rid);
       const r = RIC.get(rid);
       if (!r) { out.rotta = true; return; }
+      if (r.rivedi && r.rivedi.all) out.daRivedere.add(r.nome); // ricetta diversa in un'altra copia, o righe del file non lette
       if (rid !== id && !(r.righe || []).length) out.senzaRighe.add(r.nome); // prep base vuota: non si sa cosa contiene
       for (const x of r.righe || []) {
         if (x.tipo === 'ing') {
@@ -184,7 +186,7 @@ function motore(S) {
         } else giu(x.ref);
       }
     })(id);
-    out.completa = !out.vuota && !out.rotta && out.mancanti.size === 0 && out.senzaRighe.size === 0;
+    out.completa = !out.vuota && !out.rotta && out.mancanti.size === 0 && out.senzaRighe.size === 0 && out.daRivedere.size === 0;
     return out;
   }
   // ricette (anche attraverso le prep base) che usano un ingrediente o una prep base
@@ -238,6 +240,7 @@ function motivoAllergeni(a) {
   const p = [], n = a.mancanti.size;
   if (n) p.push(n + (n === 1 ? ' ingrediente da compilare' : ' ingredienti da compilare') + ' (' + [...a.mancanti].join(', ') + ')');
   if (a.senzaRighe.size) p.push((a.senzaRighe.size === 1 ? 'prep base senza ingredienti' : 'prep base senza ingredienti') + ' (' + [...a.senzaRighe].join(', ') + ')');
+  if (a.daRivedere && a.daRivedere.size) p.push('ingredienti della ricetta da controllare (' + [...a.daRivedere].join(', ') + ')');
   if (a.rotta) p.push('un ingrediente rimanda a un dato eliminato');
   return p.join('; ');
 }

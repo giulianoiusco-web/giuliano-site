@@ -1,6 +1,6 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CalendarCheck, Download, FileText, Mail, MessageCircle } from 'lucide-react';
+import { ArrowRight, CalendarCheck, ChevronDown, Download, FileText, Mail, MessageCircle } from 'lucide-react';
 import { Navigation } from '@/components/Navigation';
 import { Footer } from '@/components/Footer';
 import { siteInfo } from '@/lib/siteInfo';
@@ -13,9 +13,9 @@ const PULSANTE =
   'inline-flex items-center justify-center gap-2 rounded-md bg-chef-olive px-5 py-3 font-semibold text-white hover:bg-chef-olive/90 transition-colors';
 const PULSANTE_CHIARO =
   'inline-flex items-center justify-center gap-2 rounded-md border border-chef-olive px-5 py-3 font-semibold text-chef-olive hover:bg-chef-olive/10 transition-colors';
-const SCHEDA = 'flex flex-col rounded-2xl border border-chef-olive/20 p-6 scroll-mt-28';
+const SCHEDA = 'flex flex-col rounded-2xl border border-chef-olive/20 bg-[#F8F6F0] p-6 scroll-mt-28';
 const H2 = 'text-3xl font-playfair font-bold text-chef-olive mb-3';
-const H3 = 'text-2xl font-playfair font-bold text-chef-charcoal mb-3';
+const H3 = 'text-xl font-playfair font-bold text-chef-charcoal mb-3';
 const ETICHETTA = 'font-semibold text-chef-charcoal';
 
 // Il messaggio parte già con le tre cose che servono per rispondere: meno giri, meno dati inutili.
@@ -42,69 +42,87 @@ const Anteprima = ({ file, immagine, alt, testo }: { file: string; immagine: str
     href={`/scarica/${file}`}
     target="_blank"
     rel="noopener noreferrer"
-    className="group mb-5 block overflow-hidden rounded-lg border border-chef-olive/20"
+    className="group/foglio block self-start overflow-hidden rounded-lg border border-chef-olive/20"
   >
     <img src={`/scarica/anteprime/${immagine}.jpg`} alt={alt} loading="lazy" width={760} height={593} className="h-auto w-full" />
-    <span className="flex items-center gap-2 border-t border-chef-olive/20 bg-[#F8F6F0] px-4 py-2 text-sm font-semibold text-chef-olive group-hover:underline">
+    <span className="flex items-center gap-2 border-t border-chef-olive/20 bg-[#F8F6F0] px-4 py-2 text-sm font-semibold text-chef-olive group-hover/foglio:underline">
       <FileText className="h-4 w-4" /> {testo}
     </span>
   </a>
 );
 
-const Porta = ({ domanda, risposta, href, azione }: { domanda: string; risposta: string; href: string; azione: string }) => (
-  <a href={href} className="flex flex-col rounded-2xl border border-chef-olive/30 bg-[#F8F6F0] p-5 hover:border-chef-olive transition-colors">
-    <span className="font-playfair text-xl font-bold text-chef-charcoal mb-2">{domanda}</span>
-    <span className="text-chef-charcoal/80 mb-3 flex-1">{risposta}</span>
-    <span className="inline-flex items-center gap-2 font-semibold text-chef-olive">
-      {azione} <ArrowRight className="h-4 w-4" />
-    </span>
-  </a>
-);
-
-const Scheda = ({ titolo, testo, azione }: { titolo: string; testo: string; azione: ReactNode }) => (
-  <div className={SCHEDA}>
-    <h3 className={H3}>{titolo}</h3>
-    <p className="text-chef-charcoal/80 mb-5 flex-1">{testo}</p>
-    <div>{azione}</div>
-  </div>
-);
-
-type DatiServizio = {
+type Voce = {
   id: string;
   titolo: string;
+  breve: string;
   domanda: string;
   come: string;
-  ricevi: string[];
-  serve: string;
-  fuori: string;
-  nota?: string;
-  esempio?: { file: string; immagine: string; alt: string };
+  ricevi?: string[];
+  serve?: string;
+  fuori?: string;
+  avviso?: string;
+  nota: string;
+  esempio?: { file: string; immagine?: string; alt?: string; testo?: string };
+  coda?: string;
 };
 
-const Servizio = ({ id, titolo, domanda, come, ricevi, serve, fuori, nota, esempio }: DatiServizio) => (
-  <div id={id} className={SCHEDA}>
-    <h3 className={H3}>{titolo}</h3>
-    <p className="font-semibold text-chef-olive mb-3">{domanda}</p>
-    <p className="text-chef-charcoal/80 mb-5">{come}</p>
-    {esempio && <Anteprima {...esempio} testo="Guarda l'esempio inventato (PDF)" />}
-    <p className={ETICHETTA}>Che cosa ricevi</p>
-    <ul className="list-disc pl-6 space-y-1 text-chef-charcoal/80 mb-4">
-      {ricevi.map((r) => <li key={r}>{r}</li>)}
-    </ul>
-    <p className="text-chef-charcoal/80 mb-5 flex-1">
-      <span className={ETICHETTA}>Che cosa ti serve. </span>
-      {serve}
-    </p>
-    <Contatti servizio={titolo} />
-    {nota && <p className="text-sm text-chef-charcoal/70 mt-3">{nota}</p>}
-    <p className="text-sm text-chef-charcoal/70 mt-2">Non comprende: {fuori}</p>
+// Chiusa mostra titolo e una riga; aperta mostra tutto, con le avvertenze sempre sopra i pulsanti.
+const Riga = ({ id, titolo, breve, domanda, come, ricevi, serve, fuori, avviso, nota, esempio, coda }: Voce) => (
+  <details id={id} open={window.location.hash === `#${id}`} className="group scroll-mt-28 border-b border-chef-olive/20">
+    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 [&::-webkit-details-marker]:hidden">
+      <span>
+        <span className="block font-playfair text-xl font-bold text-chef-charcoal">{titolo}</span>
+        <span className="mt-1 block text-chef-charcoal/80">{breve}</span>
+      </span>
+      <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-chef-olive transition-transform group-open:rotate-180" />
+    </summary>
+    <div className={`pb-8 ${esempio?.immagine ? 'grid gap-8 md:grid-cols-[3fr_2fr]' : 'max-w-3xl'}`}>
+      <div>
+        <p className="mb-3 font-semibold text-chef-olive">{domanda}</p>
+        <p className="mb-4 text-chef-charcoal/80">{come}</p>
+        {ricevi && (
+          <>
+            <p className={ETICHETTA}>Che cosa ricevi</p>
+            <ul className="mb-4 list-disc space-y-1 pl-6 text-chef-charcoal/80">
+              {ricevi.map((r) => <li key={r}>{r}</li>)}
+            </ul>
+          </>
+        )}
+        {serve && <p className="mb-4 text-chef-charcoal/80"><span className={ETICHETTA}>Che cosa ti serve. </span>{serve}</p>}
+        {fuori && <p className="mb-4 text-chef-charcoal/80"><span className={ETICHETTA}>Non comprende: </span>{fuori}</p>}
+        {avviso && <p className="mb-4 text-chef-charcoal/80">{avviso}</p>}
+        {esempio && !esempio.immagine && (
+          <a href={`/scarica/${esempio.file}`} target="_blank" rel="noopener noreferrer" className="mb-4 inline-flex items-center gap-2 font-semibold text-chef-olive underline underline-offset-2">
+            <FileText className="h-4 w-4" /> Guarda l'esempio inventato (PDF)
+          </a>
+        )}
+        <p className="mb-4 text-sm text-chef-charcoal/70">{nota}</p>
+        <Contatti servizio={titolo} />
+        <p className="mt-3 text-sm text-chef-charcoal/70">
+          Uso nome, recapito e messaggio solo per risponderti. Se scegli WhatsApp, il messaggio passa anche da Meta.{' '}
+          <Link to="/privacy" className="underline underline-offset-2">Privacy e cookie</Link>.
+        </p>
+        {coda && <p className="mt-3 text-sm text-chef-charcoal/70">{coda}</p>}
+      </div>
+      {esempio?.immagine && (
+        <Anteprima file={esempio.file} immagine={esempio.immagine} alt={esempio.alt ?? ''} testo={esempio.testo ?? "Guarda l'esempio inventato (PDF)"} />
+      )}
+    </div>
+  </details>
+);
+
+const Elenco = ({ titolo, voci }: { titolo: string; voci: Voce[] }) => (
+  <div>
+    <h3 className="border-b border-chef-olive/40 pb-2 font-semibold text-chef-olive">{titolo}</h3>
+    {voci.map((v) => <Riga key={v.id} {...v} />)}
   </div>
 );
 
-const PRIMI: DatiServizio[] = [
+const A_DISTANZA: Voce[] = [
   {
     id: 'un-ora',
     titolo: "Un'ora sul tuo problema",
+    breve: 'Una videochiamata di 60 minuti su un tema solo. Ti restano gli appunti.',
     domanda: 'Il menu è cresciuto e non sai che cosa togliere? Le preparazioni finiscono sempre a ridosso del servizio?',
     come: "Una videochiamata di 60 minuti su un tema solo, scelto da te. Nel check-up gratuito si sceglie da dove partire; qui si lavora su quel tema per un'ora e ti restano gli appunti.",
     ricevi: [
@@ -114,7 +132,7 @@ const PRIMI: DatiServizio[] = [
     ],
     serve: 'Due righe sul tema. I numeri che lo riguardano, se li hai, tienili vicino: va bene anche poco.',
     fuori: 'HACCP, questioni legali, fiscali e contratti di lavoro. Si parte da ciò che racconti: non è un giudizio su una cucina che non ho visto.',
-    nota: 'Nel primo messaggio non servono nomi di dipendenti o di clienti.',
+    nota: 'Nel primo messaggio bastano due righe sul tema: non mandare ricette, fatture, incassi o dati di persone.',
     esempio: {
       file: 'esempio-un-ora-sul-tuo-problema.pdf',
       immagine: 'un-ora',
@@ -122,107 +140,183 @@ const PRIMI: DatiServizio[] = [
     },
   },
   {
-    id: 'tre-piatti',
-    titolo: 'Tre piatti in conto',
-    domanda: 'Sai quanto ti resta su ogni piatto, tolta la spesa?',
-    come: 'Scegli tre piatti del tuo menu. Il calcolatore gratuito fa il conto con i numeri che gli dai; qui i conti li faccio io, sulle tue ricette e sui tuoi prezzi di acquisto.',
+    id: 'prezzi',
+    titolo: 'I prezzi sono saliti',
+    breve: 'Quali piatti risentono di più degli aumenti, in ordine e con i numeri.',
+    domanda: 'Le fatture sono salite? Sai quali piatti ne risentono di più?',
+    come: 'Mi mandi il menu e i dieci ingredienti che compri di più, con il prezzo di prima e quello di adesso. Il calcolatore gratuito rifà il conto di un piatto; qui metto a confronto prima e adesso su tutto il menu.',
     ricevi: [
-      'Una pagina con il costo di una porzione, il food cost e quanto resta, piatto per piatto.',
-      'Tre schede con i conti riga per riga, da rifare con la calcolatrice.',
-      'Quali numeri sono stime e quale conviene pesare per primo.',
+      'I dieci ingredienti, prima e adesso.',
+      'I piatti in ordine: quanti euro in più costa oggi una porzione, contando quei dieci ingredienti.',
+      'Per i tre o quattro piatti più colpiti, le strade possibili con i numeri accanto: scegli tu.',
+      'I conti riga per riga, da rifare con la calcolatrice.',
     ],
-    serve: 'Le tre ricette con le quantità e i prezzi a cui compri. Non le hai scritte? Partiamo da lì. Che cosa mandare, e come, te lo scrivo prima di cominciare.',
-    fuori: 'la revisione del menu, consigli sul prezzo di vendita, allergeni e igiene.',
-    nota: 'Nel primo messaggio bastano i nomi dei tre piatti e che tipo di locale hai: non mandare ancora ricette, fatture o dati di persone.',
+    serve: 'Il menu con i prezzi, i dieci ingredienti con i due prezzi e quanto ne metti in ogni piatto. Non servono le ricette intere: di una dose puoi scrivere anche «con 1 kg faccio 5 piatti». Servono le dosi di almeno tre piatti. Per preparare tutto conta circa 40 minuti: è una stima.',
+    fuori: 'il costo completo di ogni piatto, il menu nuovo, consigli sul prezzo di vendita, chiamate o visite, allergeni e igiene.',
+    nota: 'Nel primo messaggio bastano il tipo di locale e quanti piatti ha il menu: non mandare ancora fatture, ricette, incassi o dati di persone. Prima di cominciare ti scrivo che cosa mandare e come, con l\'informativa sulla privacy.',
     esempio: {
-      file: 'esempio-tre-piatti-in-conto.pdf',
-      immagine: 'tre-piatti',
-      alt: 'Prima pagina dell\'esempio «I vostri tre piatti, in breve»: prezzo in carta, costo di una porzione, food cost e margine',
+      file: 'esempio-i-prezzi-sono-saliti.pdf',
+      immagine: 'prezzi',
+      alt: 'Pagina dell\'esempio «I piatti più colpiti, in ordine»: i piatti del menu con gli euro in più a porzione',
     },
   },
   {
-    id: 'mezza-giornata',
-    titolo: 'Mezza giornata in cucina',
-    domanda: 'Dove si ferma il lavoro durante il servizio? Quanto costano davvero cinque dei tuoi piatti?',
-    come: 'Vengo io, durante un servizio vero: guardo, cronometro le comande, peso i piatti. Si guarda il lavoro, non le persone: niente foto o video della brigata.',
+    id: 'menu-nuovo',
+    titolo: 'Il menu nuovo, prima di stamparlo',
+    breve: 'I conti dei piatti nuovi e le prove da fare in cucina.',
+    domanda: 'I piatti nuovi li hai provati anche tutti insieme, in un servizio pieno?',
+    come: 'Mi mandi la bozza prima della stampa. Faccio i conti dei piatti nuovi e guardo, sulla carta, come si distribuiscono tra le postazioni. Lavoro a distanza: la tua cucina non la vedo.',
     ricevi: [
-      'Un foglio con che cosa funziona già e al massimo cinque priorità, in ordine.',
-      'Per ogni priorità: che cosa ho visto, che cosa puoi provare da solo, come ti accorgi che funziona.',
-      'Il costo di cinque piatti, con i conti riga per riga.',
+      'Il costo di una porzione dei piatti nuovi, fino a sei: accanto a ogni numero c\'è scritto se è tuo o stimato.',
+      'Il menu postazione per postazione e le preparazioni in comune.',
+      'I punti in cui il servizio può fermarsi, scritti come domande.',
+      'Le prove da fare in cucina prima della stampa, in ordine.',
     ],
-    serve: 'Un servizio normale, non quello più tranquillo, e il tempo di parlarne insieme prima e dopo.',
-    fuori: 'igiene, temperature, conservazione e allergeni: per quelli vale il piano di autocontrollo del locale.',
+    serve: 'La bozza con i piatti nuovi segnati; per ognuno gli ingredienti con le quantità, non il procedimento, e i prezzi a cui compri. Un foglio sulla tua cucina nel servizio pieno. E la data della stampa: tra la consegna e la stampa servono alcuni giorni per le prove. Per preparare tutto conta circa un\'ora e mezza: è una stima.',
+    fuori: 'il menu scritto o impaginato, consigli sul prezzo di vendita, allergeni e igiene. Per guardare la cucina al lavoro c\'è «Mezza giornata in cucina».',
+    nota: 'Nel primo messaggio bastano il tipo di locale, quanti piatti nuovi sono e quando vuoi stampare: non mandare ancora ricette, fatture o dati di persone. Prima di cominciare ti scrivo che cosa mandare e come, con l\'informativa sulla privacy.',
     esempio: {
-      file: 'esempio-mezza-giornata-in-cucina.pdf',
-      immagine: 'mezza-giornata',
-      alt: 'Pagina «In un foglio» del rapporto di esempio: che cosa funziona e le priorità in ordine',
+      file: 'esempio-il-menu-nuovo.pdf',
+      immagine: 'menu-nuovo',
+      alt: 'Prima pagina dell\'esempio «Il vostro menu nuovo, prima della stampa»: prezzo in carta, costo di una porzione, food cost e margine dei piatti nuovi',
     },
+  },
+  {
+    id: 'primi-giorni',
+    titolo: 'I primi giorni in cucina',
+    breve: 'Diciotto fogli da compilare con le tue regole, per chi arriva in brigata.',
+    domanda: 'Lunedì arriva una persona nuova: chi le spiega come si lavora da te?',
+    come: 'Si stampano in A4 e si compilano con le regole della casa, anche a stagione iniziata. Il file è in PDF e in Word, da modificare.',
+    ricevi: [
+      'Prima che arrivi: che cosa preparare e chi la segue.',
+      'Il primo giorno, ora per ora, e la prima settimana.',
+      'Le regole della casa: trenta da cui partire, da cambiare con le tue.',
+      'Sei tessere per chi insegna e i fogli del primo mese, reparto per reparto.',
+      "Un foglio in versione semplice, con l'inglese accanto, per chi capisce poco l'italiano.",
+    ],
+    avviso: 'È un modello di lavoro da adattare: non è la formazione obbligatoria su sicurezza e igiene, non rilascia attestati e non sostituisce il piano di autocontrollo del locale. Pensato per locali e professionisti.',
+    nota: 'Scrivere non ti impegna: prima ricevi per iscritto chi vende, prezzo e condizioni, e decidi dopo averli letti. Nel primo messaggio bastano il tipo di locale e la città: niente nomi o notizie sulle persone.',
+    esempio: {
+      file: 'assaggio-i-primi-giorni-in-cucina.pdf',
+      immagine: 'primi-giorni',
+      alt: 'Foglio «Il primo giorno, ora per ora» del file I primi giorni in cucina',
+      testo: 'Guarda tre fogli (PDF)',
+    },
+    coda: 'I tre fogli di esempio si possono leggere e stampare per il proprio locale; non si possono vendere, ripubblicare o presentare come propri. Non sono una consulenza.',
   },
 ];
 
-const Dopo = ({ id, titolo, domanda, testo, esempio }: { id: string; titolo: string; domanda: string; testo: string; esempio?: string }) => (
-  <div id={id} className={SCHEDA}>
-    <h3 className="text-xl font-playfair font-bold text-chef-charcoal mb-2">{titolo}</h3>
-    <p className="font-semibold text-chef-olive mb-2">{domanda}</p>
-    <p className="text-chef-charcoal/80 mb-4 flex-1">{testo}</p>
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-chef-olive">
-      {esempio && (
-        <a href={`/scarica/${esempio}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline underline-offset-2">
-          <FileText className="h-4 w-4" /> Guarda un esempio
-        </a>
-      )}
-      <a href={viaWhatsApp(titolo)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline underline-offset-2">
-        <MessageCircle className="h-4 w-4" /> WhatsApp
-      </a>
-      <a href={viaEmail(titolo)} className="inline-flex items-center gap-1 underline underline-offset-2">
-        <Mail className="h-4 w-4" /> Email
-      </a>
-    </div>
-  </div>
-);
+const NOTA_LOCALE = 'Nel primo messaggio bastano il tipo di locale e la città: non mandare ricette, fatture, incassi o dati di persone.';
+
+const NEL_LOCALE: Voce[] = [
+  {
+    id: 'mezza-giornata',
+    titolo: 'Mezza giornata in cucina',
+    breve: 'Vengo durante un servizio vero e ti lascio le priorità, in ordine.',
+    domanda: 'Dove si ferma il lavoro durante il servizio?',
+    come: 'Guardo, cronometro le comande, peso i piatti. Ti lascio un foglio con ciò che funziona già, al massimo cinque priorità in ordine e il costo di cinque piatti. Si guarda il lavoro, non le persone. Igiene e allergeni restano nel piano di autocontrollo.',
+    nota: NOTA_LOCALE,
+    esempio: { file: 'esempio-mezza-giornata-in-cucina.pdf' },
+  },
+  {
+    id: 'menu',
+    titolo: 'Menu e food cost',
+    breve: 'I piatti uno per uno: quanto costano, quanto resta, quanto si vendono.',
+    domanda: 'Vuoi decidere su tutto il menu, piatto per piatto?',
+    come: 'Si lavora sui piatti che scegliamo; quanto si vendono lo dicono le vendite di cassa. Per ognuno una proposta da discutere: tenere, rivedere, provare a togliere.',
+    nota: NOTA_LOCALE,
+    esempio: { file: 'esempio-menu-e-food-cost.pdf' },
+  },
+  {
+    id: 'manuale',
+    titolo: 'Il manuale della tua cucina',
+    breve: 'Come si lavora da te, scritto con le parole della tua brigata.',
+    domanda: 'Quando non ci sei, la cucina lavora allo stesso modo?',
+    come: 'Come si prepara la linea, come esce una comanda, come si chiude: una pagina per volta, cominciando da un reparto. Non è il piano di autocontrollo.',
+    nota: NOTA_LOCALE,
+    esempio: { file: 'esempio-manuale-di-reparto.pdf' },
+  },
+  {
+    id: 'brigata',
+    titolo: 'Due ore con la brigata',
+    breve: 'La brigata scrive le schede delle postazioni e le prova.',
+    domanda: 'Ognuno prepara la postazione a modo suo?',
+    come: "Due ore in cucina, in un momento tranquillo: la brigata scrive la scheda della propria postazione, oppure il passaggio di consegne, e la fa provare a chi non l'ha scritta. Restano i fogli, al loro posto. Non è formazione obbligatoria e non rilascia attestati.",
+    nota: NOTA_LOCALE,
+  },
+];
 
 const Strumenti = () => {
   useEffect(() => {
-    window.scrollTo(0, 0);
     document.title = 'Strumenti per la cucina | SOS Cucina';
+    const scelta = document.getElementById(window.location.hash.slice(1));
+    if (scelta) scelta.scrollIntoView();
+    else window.scrollTo(0, 0);
   }, []);
 
   return (
     <div className="min-h-screen bg-white">
       <Navigation />
       <main className="container-max section-padding pt-28 md:pt-36 pb-20">
-        <div className="max-w-3xl mb-8">
-          <h1 className="text-4xl md:text-5xl font-playfair font-bold text-chef-charcoal mb-6">Strumenti per la cucina</h1>
+        <div className="max-w-3xl mb-10">
+          <h1 className="text-4xl md:text-5xl font-playfair font-bold text-chef-charcoal mb-4">Strumenti per la cucina</h1>
           <p className="text-lg text-chef-charcoal/80 leading-relaxed">
-            Fogli e conti da usare da solo, gratis. E i lavori che facciamo insieme, quando serve una mano. Da quale domanda parti?
+            Tre strumenti gratis da usare da solo. E i lavori che facciamo insieme, quando serve una mano.
           </p>
         </div>
 
-        <section aria-label="Da dove cominciare" className="mb-16">
+        <section aria-labelledby="gratis" className="mb-16">
+          <h2 id="gratis" className={`${H2} mb-6`}>Gratis, da usare subito</h2>
           <div className="grid gap-4 md:grid-cols-3">
-            <Porta
-              domanda="Sai quanto ti resta su ogni piatto, tolta la spesa?"
-              risposta="Scegli tre piatti: i conti li faccio io, sulle tue ricette."
-              href="#tre-piatti"
-              azione="Tre piatti in conto"
-            />
-            <Porta
-              domanda="Tra un turno e l'altro le cose dette a voce si perdono?"
-              risposta="Tre fogli da stampare stasera: piatto, consegne, postazione."
-              href="#fogli"
-              azione="Scarica i fogli, gratis"
-            />
-            <Porta
-              domanda="Dove si ferma il lavoro durante il servizio?"
-              risposta="Vengo a guardare un servizio vero e ti lascio le priorità, in ordine."
-              href="#mezza-giornata"
-              azione="Mezza giornata in cucina"
-            />
+            <div id="fogli" className={SCHEDA}>
+              <h3 className={H3}>Fogli per la cucina</h3>
+              <p className="text-chef-charcoal/80 mb-5 flex-1">Tre fogli da stampare: scheda del piatto, passaggio di consegne, la mia postazione.</p>
+              <a href={FOGLI_PDF} download="Fogli per la cucina - SOS Cucina.pdf" className={PULSANTE}>
+                <Download className="h-4 w-4" /> Scarica i fogli (PDF)
+              </a>
+              <details className="mt-3 text-sm text-chef-charcoal/70">
+                <summary className="cursor-pointer underline underline-offset-2">Versione Word e condizioni d'uso</summary>
+                <p className="mt-2">
+                  <a href={FOGLI_WORD} download="Fogli per la cucina - SOS Cucina.docx" className="font-semibold text-chef-olive underline underline-offset-2">
+                    Scarica la versione Word, da modificare
+                  </a>
+                </p>
+                <p className="mt-2">
+                  Puoi stamparli e adattarli nella tua attività; non puoi venderli, ripubblicarli o presentarli come tuoi. Non sono una
+                  consulenza. Temperature, tempi e conservazione si prendono dal piano del locale; gli allergeni si leggono dalle etichette
+                  degli ingredienti. Controlli e uso restano sotto la responsabilità di chi lo gestisce.
+                </p>
+              </details>
+            </div>
+            <div className={SCHEDA}>
+              <h3 className={H3}>Calcolatore food cost</h3>
+              <p className="text-chef-charcoal/80 mb-5 flex-1">Quanto costa un piatto e quanto ti resta, tolta la spesa.</p>
+              <Link to="/calcolatore-food-cost" className={PULSANTE}>Apri il calcolatore <ArrowRight className="h-4 w-4" /></Link>
+            </div>
+            <div className={SCHEDA}>
+              <h3 className={H3}>Quanto è in ordine la tua cucina?</h3>
+              <p className="text-chef-charcoal/80 mb-5 flex-1">Dodici domande per capire da dove partire.</p>
+              <Link to="/test-cucina" className={PULSANTE}>Fai il test <ArrowRight className="h-4 w-4" /></Link>
+            </div>
           </div>
-          <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-chef-olive/30 p-5 md:flex-row md:items-center md:justify-between">
+          <p className="mt-4 text-sm text-chef-charcoal/70">
+            Senza registrazione e senza lasciare l'email. I fogli sono un modello di lavoro: non sostituiscono il piano di autocontrollo del locale.
+          </p>
+        </section>
+
+        <section aria-labelledby="insieme" className="mb-16">
+          <h2 id="insieme" className={H2}>Quando serve una mano</h2>
+          <p className="text-chef-charcoal/80 mb-8 max-w-3xl">
+            Apri quello che ti interessa. Prima di cominciare ricevi per iscritto tempi, prezzo e condizioni, e decidi dopo averli letti.
+          </p>
+          <div className="space-y-10">
+            <Elenco titolo="A distanza" voci={A_DISTANZA} />
+            <Elenco titolo="Nel tuo locale" voci={NEL_LOCALE} />
+          </div>
+          <div className="mt-10 flex flex-col gap-4 rounded-2xl bg-[#F8F6F0] p-6 md:flex-row md:items-center md:justify-between">
             <p className="text-chef-charcoal/80">
-              <strong className="text-chef-charcoal">Non sai qual è il tuo caso?</strong> Comincia dal check-up gratuito: 15 minuti con me,
-              online o al telefono. Racconti come lavora la tua cucina e si sceglie una priorità.
+              <strong className="text-chef-charcoal">Non sai quale scegliere?</strong> Comincia dal check-up gratuito: 15 minuti con me, online o
+              al telefono.
             </p>
             <Link to="/prenota" className={`${PULSANTE} shrink-0`}>
               <CalendarCheck className="h-4 w-4" /> Scegli l'orario
@@ -230,138 +324,20 @@ const Strumenti = () => {
           </div>
         </section>
 
-        <section aria-labelledby="gratis" className="mb-16">
-          <h2 id="gratis" className={`${H2} mb-6`}>Gratis, da usare subito</h2>
-
-          <div id="fogli" className="rounded-2xl border border-chef-olive/20 bg-[#F8F6F0] p-6 md:p-8 mb-6 scroll-mt-28">
-            <div className="grid gap-8 md:grid-cols-2 md:items-start">
-              <div>
-                <h3 className={H3}>Fogli per la cucina</h3>
-                <p className="text-chef-charcoal/80 mb-4">
-                  Tre fogli per scrivere ciò che in cucina si dice a voce. Si stampano in A4 e si compilano a mano, ognuno con un esempio
-                  già compilato.
-                </p>
-                <ul className="list-disc pl-6 space-y-1 text-chef-charcoal/80 mb-6">
-                  <li><strong>Scheda del piatto</strong>: ingredienti, scarti, costo di una porzione e quanto resta.</li>
-                  <li><strong>Passaggio di consegne</strong>: che cosa è pronto, che cosa manca, che cosa si fa per primo.</li>
-                  <li><strong>La mia postazione</strong>: che cosa serve prima del servizio, che cosa c'è, che cosa fare.</li>
-                </ul>
-                <div className="flex flex-wrap gap-3">
-                  <a href={FOGLI_PDF} download="Fogli per la cucina - SOS Cucina.pdf" className={PULSANTE}>
-                    <Download className="h-4 w-4" /> Scarica i fogli (PDF)
-                  </a>
-                  <a href={FOGLI_WORD} download="Fogli per la cucina - SOS Cucina.docx" className={PULSANTE_CHIARO}>
-                    <Download className="h-4 w-4" /> Versione Word, da modificare
-                  </a>
-                </div>
-                <p className="text-sm text-chef-charcoal/70 mt-3">
-                  Senza registrazione e senza lasciare l'email. Sono un modello di lavoro: non sostituiscono il piano di autocontrollo del locale.
-                </p>
-                <details className="text-sm text-chef-charcoal/70 mt-2">
-                  <summary className="cursor-pointer underline underline-offset-2">Condizioni d'uso: come puoi usarli</summary>
-                  <p className="mt-2">
-                    Puoi stamparli e adattarli nella tua attività; non puoi venderli, ripubblicarli o presentarli come tuoi. Non sono una
-                    consulenza. Temperature, tempi e conservazione si prendono dal piano del locale; gli allergeni si leggono dalle etichette
-                    degli ingredienti. Controlli e uso restano sotto la responsabilità di chi lo gestisce.
-                  </p>
-                </details>
-              </div>
-              <Anteprima
-                file="fogli-per-la-cucina.pdf"
-                immagine="fogli"
-                alt="Scheda del piatto compilata per esempio: tagliata con rucola e patate, costo totale e quanto resta"
-                testo="Apri i fogli (PDF)"
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-6 md:grid-cols-2">
-            <Scheda
-              titolo="Calcolatore food cost"
-              testo="Inserisci ingredienti, scarti e prezzi: vedi il costo di un piatto, quanti euro di spesa ci sono ogni 100 incassati (il food cost) e quanto ti resta."
-              azione={<Link to="/calcolatore-food-cost" className={PULSANTE}>Apri il calcolatore <ArrowRight className="h-4 w-4" /></Link>}
-            />
-            <Scheda
-              titolo="Quanto è in ordine la tua cucina?"
-              testo="Dodici domande su conti, menu, organizzazione, preparazioni, servizio e personale, per capire da dove partire."
-              azione={<Link to="/test-cucina" className={PULSANTE}>Fai il test <ArrowRight className="h-4 w-4" /></Link>}
-            />
-          </div>
-        </section>
-
-        <section aria-labelledby="insieme" className="mb-16">
-          <h2 id="insieme" className={H2}>Insieme: tre modi per cominciare</h2>
-          <p className="text-chef-charcoal/80 mb-2 max-w-3xl">
-            Per ristoranti, bar, hotel e strutture con cucina. Mi scrivi, ne parliamo, e prima di cominciare ricevi per iscritto tempi,
-            prezzo e condizioni: decidi dopo averli letti.
-          </p>
-          <p className="text-sm text-chef-charcoal/70 mb-6 max-w-3xl">
-            Uso nome, recapito e messaggio solo per risponderti. Se scegli WhatsApp, il messaggio passa anche da Meta.{' '}
-            <Link to="/privacy" className="underline underline-offset-2">Privacy e cookie</Link>.
-          </p>
-          <div className="grid gap-6 lg:grid-cols-3">
-            {PRIMI.map((s) => <Servizio key={s.id} {...s} />)}
-          </div>
-        </section>
-
-        <section aria-labelledby="dopo" className="mb-16">
-          <h2 id="dopo" className={H2}>Dopo, se serve</h2>
-          <p className="text-chef-charcoal/80 mb-6 max-w-3xl">
-            Lavori più lunghi, nel tuo locale. Si decidono dopo aver guardato insieme come si lavora da te.
-          </p>
-          <div className="grid gap-6 md:grid-cols-3">
-            <Dopo
-              id="menu"
-              titolo="Menu e food cost"
-              domanda="Vuoi decidere su tutto il menu, non su tre piatti?"
-              testo="I piatti che scegliamo, uno per uno: quanto costano, quanto resta e, con le vendite di cassa, quanto si vendono. Per ognuno una proposta da discutere: tenere, rivedere, provare a togliere."
-              esempio="esempio-menu-e-food-cost.pdf"
-            />
-            <Dopo
-              id="manuale"
-              titolo="Il manuale della tua cucina"
-              domanda="Quando non ci sei, la cucina lavora allo stesso modo?"
-              testo="Come si prepara la linea, come esce una comanda, come si chiude: scritto con le parole della tua brigata, una pagina per volta, cominciando da un reparto. Non è il piano di autocontrollo."
-              esempio="esempio-manuale-di-reparto.pdf"
-            />
-            <Dopo
-              id="brigata"
-              titolo="Due ore con la brigata"
-              domanda="Ognuno prepara la postazione a modo suo?"
-              testo="Due ore in cucina, in un momento tranquillo: la brigata scrive la scheda della propria postazione, oppure il passaggio di consegne, e la fa provare a chi non l'ha scritta. Restano i fogli, al loro posto. Non è formazione obbligatoria e non rilascia attestati."
-            />
-          </div>
-        </section>
-
-        <section aria-labelledby="chi" className="mb-4">
-          <div className="flex flex-col gap-6 rounded-2xl border border-chef-olive/20 bg-[#F8F6F0] p-6 md:flex-row md:items-center md:p-8">
-            <img
-              src="/guilanno.jpg"
-              alt="Giuliano Iusco"
-              loading="lazy"
-              width={160}
-              height={160}
-              className="h-32 w-32 shrink-0 rounded-full object-cover"
-            />
-            <div>
-              <h2 id="chi" className="text-2xl font-playfair font-bold text-chef-charcoal mb-2">Chi c'è dietro</h2>
-              <p className="text-chef-charcoal/80 mb-2">
-                Giuliano Iusco, chef e consulente, Bari. In cucina dal 2014: ristoranti, resort e crociere, in Italia e all'estero. I lavori
-                di questa pagina li faccio io, di persona, e ai messaggi rispondo io.
-              </p>
+        <section aria-labelledby="chi">
+          <div className="flex items-start gap-5">
+            <img src="/guilanno.jpg" alt="Giuliano Iusco" loading="lazy" width={160} height={160} className="h-20 w-20 shrink-0 rounded-full object-cover" />
+            <div className="max-w-3xl">
+              <h2 id="chi" className="text-xl font-playfair font-bold text-chef-charcoal mb-1">Chi c'è dietro</h2>
               <p className="text-chef-charcoal/80">
-                Due esempi di lavori conclusi: una consulenza per Walden Laboratorio Urbano, a Bari, e la stagione 2024 da chef di cucina al Camping Baia la
-                Tufara, a Vieste, con tre menu e circa 60 piatti.{' '}
+                Giuliano Iusco, chef e consulente, Bari. In cucina dal 2014. Questi lavori li faccio io, di persona, e ai messaggi rispondo io.{' '}
                 <Link to="/" className="text-chef-olive underline underline-offset-2">Chi sono e che cosa ho fatto</Link>.
               </p>
             </div>
           </div>
-          <p className="text-chef-charcoal/80 mt-8 max-w-3xl">
-            Se i pulsanti non aprono nulla, scrivi a <strong>{siteInfo.email}</strong>. Come tratto i messaggi è scritto nella pagina{' '}
-            <Link to="/privacy" className="text-chef-olive underline underline-offset-2">Privacy e cookie</Link>.
-          </p>
-          <p className="text-sm text-chef-charcoal/70 mt-3 max-w-3xl">
-            Gli esempi sono inventati: locali, piatti e numeri non esistono. Servono a far vedere come sono fatti i documenti che si ricevono.
+          <p className="mt-8 max-w-3xl text-sm text-chef-charcoal/70">
+            Se i pulsanti non aprono nulla, scrivi a {siteInfo.email}. Come tratto i messaggi è scritto nella pagina{' '}
+            <Link to="/privacy" className="underline underline-offset-2">Privacy e cookie</Link>. Negli esempi inventati locali, piatti e numeri non esistono.
           </p>
         </section>
       </main>

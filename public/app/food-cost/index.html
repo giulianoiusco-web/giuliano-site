@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-versione="0.18">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -21,7 +21,7 @@
 :root{color-scheme:light dark;--bg:#F8F6F0;--card:#fff;--ink:#2C2C2C;--soft:#5f5c54;--line:#dcd8ca;--oliva:#687531;--testo:#5c682a;--chiaro:#eceed9;--rosso:#a8412f;--aranc:#8a5000;--arbg:#fbeed3;--verde:#4f7a2a;--giallo:#b98900}
 @media(prefers-color-scheme:dark){:root{--bg:#1b1c17;--card:#262820;--ink:#EEEBE0;--soft:#b3afa2;--line:#3d4033;--oliva:#4c5624;--testo:#b7c66c;--chiaro:#33381f;--rosso:#f0a092;--aranc:#f3b65c;--arbg:#3f3113;--verde:#9ccf6a;--giallo:#e6c14e}}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
 h1,h2,h3{font-family:'Playfair Display',Georgia,serif;line-height:1.15;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 16px;font-weight:600;cursor:pointer}
@@ -36,7 +36,7 @@ input[aria-invalid=true]{border-color:var(--rosso);border-width:2px}
 header{background:var(--oliva);color:#fff;padding:14px 16px 0}
 .in{max-width:1040px;margin:auto}
 header .riga{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-header h1{font-size:26px}header p{margin:2px 0 10px;font-size:14px;opacity:.92}
+header h1{font-size:1.625rem}header p{margin:2px 0 10px;font-size:0.875rem;opacity:.92}
 nav{display:flex;gap:4px}
 nav button{background:transparent;border:0;color:#fff;border-radius:10px 10px 0 0;padding:0 16px;display:flex;align-items:center;gap:8px}
 nav button svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -46,7 +46,7 @@ main.in{max-width:1072px;padding:16px 16px 120px}
 @media(max-width:720px){
   header{padding-bottom:6px}header p{margin-bottom:6px}
   nav{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));gap:0}
-  nav button{flex:1;flex-direction:column;gap:1px;color:var(--soft);font-size:11.5px;font-weight:600;padding:5px 0;border-radius:8px;min-height:52px}
+  nav button{flex:1 1 auto;flex-direction:column;gap:1px;color:var(--soft);font-size:0.8125rem;font-weight:600;padding:5px 0;border-radius:8px;min-height:52px}
   nav button[aria-current=page]{background:var(--chiaro);color:var(--ink)}
   header nav :focus-visible{outline-color:var(--testo)}
   main.in{padding-bottom:130px}
@@ -54,17 +54,18 @@ main.in{max-width:1072px;padding:16px 16px 120px}
 .cerca{display:flex;gap:10px;margin-bottom:14px}.cerca input{background:var(--card)}.cerca button{flex:none}
 .lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:10px}
 .lista button{width:100%;height:100%;text-align:left;padding:13px 15px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-weight:400;align-content:start}
-.lista b{font-size:17px;overflow-wrap:anywhere}.lista .p{font-weight:700;font-size:17px;white-space:nowrap;text-align:right}
-.lista li.gruppo{grid-column:1/-1;margin-top:10px}.lista li.gruppo:first-child{margin-top:0}.lista li.gruppo h3{font-size:19px;margin:0}.lista li.gruppo small{font-weight:400}
-.lista small{color:var(--soft);font-size:14px}.lista small.d{text-align:right}.lista small.tutta{grid-column:1/-1}
+.lista b{font-size:1.0625rem;overflow-wrap:anywhere}.lista .p{font-weight:700;font-size:1.0625rem;white-space:nowrap;text-align:right}
+.lista li.gruppo{grid-column:1/-1;margin-top:10px}.lista li.gruppo:first-child{margin-top:0}.lista li.gruppo h3{font-size:1.1875rem;margin:0}.lista li.gruppo small{font-weight:400}
+.lista small{color:var(--soft);font-size:0.875rem}.lista small.d{text-align:right}.lista small.tutta{grid-column:1/-1}
 .vuoto{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 20px;text-align:center}
 .vuoto p{margin:8px auto 18px;max-width:46ch}.vuoto button{margin:4px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
-.card h3{font-size:20px;margin-bottom:8px}.card p{margin:0 0 8px}.card p:last-child{margin-bottom:0}
-.avv{background:var(--chiaro);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:15px}
+.card h3{font-size:1.25rem;margin-bottom:8px}.card p{margin:0 0 8px}.card p:last-child{margin-bottom:0}
+.avv{background:var(--chiaro);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:0.9375rem}
 .avv.ar,.ar{background:var(--arbg);color:var(--aranc)}span.ar,small.ar{background:none;font-weight:600}
+.es{display:inline-block;background:var(--ink);color:var(--card);font:700 .8125rem/1.5 Inter,system-ui,sans-serif;letter-spacing:.06em;border-radius:5px;padding:1px 7px;vertical-align:middle;white-space:nowrap}
 .ko{color:var(--rosso)!important;font-weight:600}
-.nota{font-size:13.5px;color:var(--soft);margin:8px 0 0;line-height:1.45}
+.nota{font-size:0.875rem;color:var(--soft);margin:8px 0 0;line-height:1.45}
 .sem{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:baseline;background:var(--soft)}
 .sem.verde{background:var(--verde)}.sem.giallo{background:var(--giallo)}.sem.rosso{background:var(--rosso)}
 /* forma diversa oltre al colore: cerchio entro il target, triangolo al limite, quadrato sopra soglia */
@@ -73,20 +74,20 @@ main.in{max-width:1072px;padding:16px 16px 120px}
 dialog .err{position:sticky;bottom:10px;z-index:1;background:var(--card);border:1px solid var(--rosso);border-radius:10px;padding:8px 12px}
 .barra{display:flex;gap:2px;height:9px;border-radius:5px;overflow:hidden;margin:10px 0 4px;grid-column:1/-1}.barra i{display:block;min-width:7px}
 .barra .verde{background:var(--verde)}.barra .giallo{background:var(--giallo)}.barra .rosso{background:var(--rosso)}
-.fasce{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--soft);margin:6px 0 0!important}.fasce span{white-space:nowrap}
+.fasce{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:0.875rem;color:var(--soft);margin:6px 0 0!important}.fasce span{white-space:nowrap}
 .due{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
 .tre{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
-.grandi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.grandi button{min-height:56px;font-size:17px}
+.grandi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5em),1fr));gap:10px;margin-bottom:14px}.grandi button{min-height:56px;font-size:1.0625rem}
 .num{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.num div{background:var(--chiaro);border-radius:12px;padding:10px 12px}.num span{display:block;font-size:13.5px;color:var(--soft)}.num b{font-size:22px;line-height:1.25;display:block;overflow-wrap:anywhere}
-.tit{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:0 0 4px}.tit h2{font-size:27px;overflow-wrap:anywhere}
+.num div{background:var(--chiaro);border-radius:12px;padding:10px 12px}.num span{display:block;font-size:0.875rem;color:var(--soft)}.num b{font-size:1.375rem;line-height:1.25;display:block;overflow-wrap:anywhere}
+.tit{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:0 0 4px}.tit h2{font-size:1.6875rem;overflow-wrap:anywhere}
 .indietro{border:0;background:transparent;padding:0;color:var(--testo);margin:-6px 0 4px}
 .righe{list-style:none;margin:0 0 10px;padding:0}
 .righe li{border-bottom:1px solid var(--line)}
 .righe button{width:100%;border:0;border-radius:0;background:transparent;text-align:left;padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;font-weight:400}
-.righe b{overflow-wrap:anywhere}.righe .p{font-weight:700;white-space:nowrap;text-align:right}.righe small{color:var(--soft);font-size:14px;grid-column:1/-1}
+.righe b{overflow-wrap:anywhere}.righe .p{font-weight:700;white-space:nowrap;text-align:right}.righe small{color:var(--soft);font-size:0.875rem;grid-column:1/-1}
 .az{display:flex;gap:10px;flex-wrap:wrap}.az .pri{flex:1}
-label,.lab{display:block;font-weight:600;font-size:15px;margin-bottom:5px}
+label,.lab{display:block;font-weight:600;font-size:0.9375rem;margin-bottom:5px}
 label i,.lab i{font-style:normal;font-weight:400;color:var(--soft)}
 fieldset{border:0;padding:0;margin:0}
 .seg{display:flex;gap:6px}.seg label{flex:1;margin:0;position:relative}
@@ -96,33 +97,41 @@ fieldset{border:0;padding:0;margin:0}
 .opz{display:grid;gap:6px}.opz label,.spunte label{display:flex;align-items:center;gap:10px;font-weight:400;margin:0;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .spunte{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:8px}
 .spunte .tipi{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;padding:8px 10px 10px;border-left:3px solid var(--oliva);margin:0 0 4px 10px}
-.spunte .tipi p{grid-column:1/-1;margin:0;font-size:14px;color:var(--soft)}
-.ris{background:var(--chiaro);border-radius:12px;padding:12px 14px}.ris b{font-size:24px;display:block;line-height:1.2}
+.spunte .tipi p{grid-column:1/-1;margin:0;font-size:0.875rem;color:var(--soft)}
+.ris{background:var(--chiaro);border-radius:12px;padding:12px 14px}.ris b{font-size:1.5rem;display:block;line-height:1.2}
 .err{color:var(--rosso);font-weight:600;margin:0}
-.aiuto{font-size:14px;color:var(--soft);margin:5px 0 0}
+.aiuto{font-size:0.875rem;color:var(--soft);margin:5px 0 0}
 details{border:1px solid var(--line);border-radius:10px;padding:0 12px}details summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}details[open]{padding-bottom:12px}
-table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:8px 6px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--soft);font-weight:500}td.n,th.n{text-align:right;white-space:nowrap;padding-right:0;padding-left:8px}
+details summary::after{content:'▾' / '';margin-left:auto;padding-left:10px;color:var(--soft)}details[open]>summary::after{content:'▴' / ''}
+summary small{font-weight:400;color:var(--soft);font-size:0.875rem}.dentro{display:grid;gap:14px}
+#dIng,#dPrezzi{scroll-padding:70px 0 110px}
+.pie{position:sticky;bottom:0;z-index:2;background:var(--card);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom))}
+.pie .err{position:static;margin-bottom:10px}.pieriga{display:flex;gap:12px;align-items:center;justify-content:space-between}.pieriga .pri{flex:none;min-width:116px}
+#pieAll{font-size:.875rem;display:block}#rigaFatto.ar{background:none;color:var(--aranc)}#ris{font-size:0.875rem;line-height:1.35;color:var(--soft)}#ris b{display:block;font-size:1.25rem;line-height:1.2;color:var(--ink)}
+#detErr{margin-top:10px}#rigaFatto{margin:0;font-weight:600;color:var(--testo)}#rigaFatto:empty{margin-bottom:-14px}
+table{width:100%;border-collapse:collapse;font-size:0.9375rem}td,th{text-align:left;padding:8px 6px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:0.875rem;color:var(--soft);font-weight:500}td.n,th.n{text-align:right;white-space:nowrap;padding-right:0;padding-left:8px}
 @media(max-width:430px){.stretto{display:none}}
 .scorri{overflow-x:auto}
 .vend{margin:12px 0}.rv{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.rv span{font-weight:600;overflow-wrap:anywhere}.rv small{display:block;font-weight:400;font-size:13.5px;color:var(--soft)}.rv input{text-align:right}
-td small{color:var(--soft);font-size:13px}
+.rv span{font-weight:600;overflow-wrap:anywhere}.rv small{display:block;font-weight:400;font-size:0.875rem;color:var(--soft)}.rv input{text-align:right}
+td small{color:var(--soft);font-size:0.875rem}
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(560px,100%);max-width:100%;max-height:94dvh;border-radius:18px;margin:auto;overflow:auto}
 dialog::backdrop{background:rgba(20,20,12,.6)}
 .dt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px 8px;position:sticky;top:0;background:var(--card);z-index:1}
-.dt h2{font-size:24px;overflow-wrap:anywhere}.dt button{border:0;background:transparent;padding:0 6px}
+.dt h2{font-size:1.5rem;overflow-wrap:anywhere}.dt button{flex:none;border:0;background:transparent;padding:0 6px}
+@media(max-height:480px){.dt{position:static}#dIng,#dPrezzi{scroll-padding-top:10px}.pie{padding-top:6px}.alto{display:none}.pie .err{margin-bottom:6px}.pie .err:not([hidden])+.pieriga>div{display:none}.pie .err:not([hidden])+.pieriga .pri{flex:1}}
 .dc{padding:4px 18px 18px;display:grid;gap:14px}
 #tst{position:fixed;left:16px;right:16px;bottom:84px;margin:auto;max-width:460px;background:#2C2C2C;color:#fff;border-radius:12px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:50}
 #tst button{background:transparent;border:0;color:#d3e08c;flex:none}
 @media(max-width:600px){dialog{margin:auto 0 0;border-radius:18px 18px 0 0;width:100%}}
-.info{max-width:70ch}.info h3{margin:18px 0 6px;font-size:20px}.info ul{margin:0 0 8px;padding-left:20px}.info li{margin-bottom:4px}
+.info{max-width:70ch}.info h3{margin:18px 0 6px;font-size:1.25rem}.info ul{margin:0 0 8px;padding-left:20px}.info li{margin-bottom:4px}
 #stampa{display:none}
 @media print{
   body>*:not(#stampa){display:none!important}
-  #stampa{display:block;color:#000;background:#fff;font-size:12pt;padding:0}
-  #stampa h1{font-size:22pt;margin-bottom:4pt}#stampa h2{font-size:14pt;margin:14pt 0 4pt}
-  #stampa table{font-size:11pt}#stampa td,#stampa th{border-bottom:1px solid #999;color:#000}
-  #stampa .picc{font-size:9.5pt;color:#333}#stampa .box{border:1px solid #999;padding:6pt 8pt;margin:6pt 0}
+  #stampa{display:block;color:#000;background:#fff;font-size:11pt;line-height:1.35;padding:0}#stampa p{margin:4pt 0}
+  #stampa h1{font-size:22pt;margin-bottom:4pt}#stampa h2{font-size:13pt;margin:10pt 0 3pt}
+  #stampa table{font-size:10.5pt}#stampa td,#stampa th{padding-top:3.5pt;padding-bottom:3.5pt;border-bottom:1px solid #999;color:#000}
+  #stampa .picc{font-size:9pt;color:#333}#stampa .conto{width:auto;min-width:70%}#stampa .conto td{border:0;padding:1pt 14pt 1pt 0}#stampa .forte td{font-weight:700}#stampa tr,#stampa .box{break-inside:avoid}#stampa h2{break-after:avoid}#stampa .box{border:1px solid #999;padding:6pt 8pt;margin:6pt 0}
   @page{margin:16mm}
 }
 </style>
@@ -166,7 +175,7 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
       <label><input type="radio" name="sotto" value="ing" checked><span>Ingredienti</span></label><label><input type="radio" name="sotto" value="for"><span>Fornitori</span></label></div>
     <div id="boxIng">
       <div class="cerca"><input id="q" type="search" placeholder="Cerca un ingrediente" aria-label="Cerca un ingrediente"><button class="pri" data-az="nuovoIng">Aggiungi</button></div>
-      <button type="button" id="bPrezzi" data-az="prezzi" style="width:100%;margin-bottom:14px" hidden>Aggiorna i prezzi di seguito</button>
+      <button type="button" id="bPrezzi" data-az="prezzi" style="width:100%;margin-bottom:14px" hidden>Aggiorna i prezzi dalla fattura</button>
       <div class="seg" id="segOrd" style="margin-bottom:14px" role="group" aria-label="Ordine dell'elenco" hidden>
         <label><input type="radio" name="ord" value="cat"><span>Per tipologia</span></label><label><input type="radio" name="ord" value="az"><span>Dalla A alla Z</span></label></div>
       <p class="nota" id="notaOrd" style="margin:0 0 14px" hidden>Nessun ingrediente ha ancora la tipologia: apri un ingrediente e sceglila, oppure importala da un file.</p>
@@ -194,16 +203,21 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
     </div>
     <div class="card">
       <h3>Importa da Excel o Word</h3>
-      <p style="margin:0 0 10px">Hai già un listino prezzi o delle ricette in un file, tuo o di un cliente? Caricalo qui: l\x27app legge le tabelle e ti fa vedere cosa cambia prima di salvare.</p>
-      <div class="az"><button data-az="importa">Scegli il file</button></div>
+      <p style="margin:0 0 10px">Hai già un listino prezzi o delle ricette in un file, tuo o di un cliente? Caricalo qui: l'app legge le tabelle e ti fa vedere cosa cambia prima di salvare.</p>
+      <div class="az"><button data-az="importa">Scegli il file</button><button type="button" data-v="porta">Come porto dentro i miei dati</button></div>
       <input type="file" id="fileImp" accept=".xlsx,.xlsm,.docx,.csv,.txt" hidden>
       <p class="err" id="errFile" role="alert" style="margin-top:10px" hidden></p>
       <p class="nota">Vanno bene i file .xlsx, .docx e .csv. I file vecchi (.xls, .doc) vanno prima salvati nel formato nuovo. Il file resta su questo dispositivo: non viene mandato da nessuna parte.</p>
     </div>
     <div class="card">
+      <h3>Menu di esempio</h3>
+      <p>Dieci piatti inventati per vedere come si leggono i conti. Sono segnati «ESEMPIO» e non si mescolano ai tuoi.</p>
+      <div class="az"><button type="button" id="bEsempio" data-az="esempio">Prova con un menu di esempio</button><button type="button" class="via" id="bViaEs" data-az="viaEsempio">Togli l'esempio</button></div>
+    </div>
+    <div class="card">
       <h3>Esporta per Excel</h3>
       <div class="az"><button data-az="csvIng">Ingredienti (CSV)</button><button data-az="csvRic">Ricette (CSV)</button></div>
-      <p class="nota">Per stampare una scheda o salvarla in PDF apri la ricetta e scegli «Stampa / PDF».</p>
+      <p class="nota">Per stampare una scheda o salvarla in PDF apri la ricetta e scegli «Scheda con i costi» o «Scheda per la cucina».</p>
     </div>
     <div class="card">
       <h3>Impostazioni</h3>
@@ -211,7 +225,7 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
         <div><label for="iToll">Quanti punti sopra restano gialli</label><input id="iToll" inputmode="decimal" data-imp="toll"></div></div>
       <div class="due" style="margin-top:12px"><div><label for="iIva">IVA sui piatti, %</label><input id="iIva" inputmode="decimal" data-imp="iva"></div>
         <div><label for="iVarie">Extra sui piatti, % <i>(sale, olio, piccole aggiunte)</i></label><input id="iVarie" inputmode="decimal" data-imp="varie"></div></div>
-      <p class="nota">Il pallino è verde fino al food cost che scegli, giallo entro la tolleranza, rosso oltre. Sono valori di partenza che decidi tu, non uno standard. IVA e varie valgono per i piatti nuovi: in ogni piatto puoi cambiarle.</p>
+      <p class="nota">Il segno è un cerchio verde fino al food cost che scegli, un triangolo giallo entro i punti sopra, un quadrato rosso oltre. Sono valori di partenza che decidi tu, non uno standard. IVA ed extra valgono per i piatti nuovi: in ogni piatto puoi cambiarle.</p>
     </div>
     <div class="card" id="boxInstalla" hidden><h3>Installa l'app</h3><p>Così la apri dalla schermata Home e funziona anche senza rete.</p><button class="pri" data-az="installa">Installa</button></div>
     <div class="card">
@@ -236,31 +250,46 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
     <p><button class="via" data-az="svuota">Cancella tutti i dati</button> <span class="nota" id="versione"></span></p>
     <p class="nota" id="senzaRete"></p>
   </section>
+
+  <section id="v-porta" class="info" hidden>
+    <button type="button" class="indietro" data-v="dati">‹ Dati</button>
+    <div class="tit"><h2>Come porto dentro i miei dati</h2></div>
+    <p style="margin:0 0 14px">Tre strade. Si possono usare insieme, e in ogni caso i dati restano su questo dispositivo.</p>
+    <div class="card"><h3>1. Scrivo a mano</h3>
+      <p>Va bene per cominciare con due o tre piatti. Scrivi il piatto e le porzioni, poi gli ingredienti: quelli che mancano li crei mentre scrivi, con la fattura davanti.</p>
+      <div class="az"><button type="button" data-az="nuovaRic">Nuova ricetta</button><button type="button" data-az="nuovoIng">Nuovo ingrediente</button></div></div>
+    <div class="card"><h3>2. Importo un file</h3>
+      <p>Va bene se hai già un listino o delle ricette in Excel, Word o CSV. Prima di salvare vedi che cosa entra e quali righe restano fuori.</p>
+      <ol style="margin:0 0 10px;padding-left:20px"><li><b>Prima il listino</b>: nome, prezzo senza IVA e a che cosa si riferisce. Prezzo al kg, litro o pezzo: riempi «Unità». Prezzo della confezione: riempi «Formato», per esempio 6x2,5 kg.</li>
+        <li><b>Poi le prep base</b>, se ne hai (salse, fondi, impasti): all'importazione scegli «Prep base», poi scrivi la resa.</li>
+        <li><b>Per ultimi i piatti</b>: una riga per ingrediente, con gli stessi nomi del listino.</li></ol>
+      <div class="az"><button type="button" class="pri" data-az="importa">Scegli il file</button></div>
+      <p class="err" id="errFile2" role="alert" style="margin-top:10px" hidden></p>
+      <p class="nota">Vanno bene .xlsx, .docx e .csv. Non legge PDF né foto. Gli allergeni non si importano: si scrivono a mano, dalle etichette.</p>
+      <div id="portaFile"></div>
+      <p class="nota">Nei file di esempio le voci hanno «(esempio)» nel nome: scrivi le tue al loro posto, senza quella parola. Se importi il file così com'è, entra come esempio e si toglie con «Togli l'esempio».</p></div>
+    <div class="card"><h3>3. Parto dall'esempio</h3>
+      <p>Va bene per capire come funziona prima di scrivere i tuoi numeri: dieci piatti inventati, con costi, food cost e vendite già pronti.</p>
+      <div class="az" id="portaEs"></div></div>
+  </section>
 </main>
 
 <dialog id="dIng" aria-labelledby="tIng"><form id="fIng" novalidate>
   <div class="dt"><h2 id="tIng">Nuovo ingrediente</h2><button type="button" data-chiudi>Chiudi</button></div>
   <div class="dc">
     <div><label for="nome">Nome</label><input id="nome" autocomplete="off" maxlength="80" placeholder="Es. pomodori pelati"></div>
-    <div><label for="cat">Tipologia <i>(per dividere l'elenco)</i></label><select id="cat"></select></div>
-    <div id="boxCatN" hidden><label for="catN">Nuova tipologia</label><input id="catN" autocomplete="off" maxlength="40" placeholder="Es. prodotti senza glutine"></div>
     <fieldset><legend class="lab">Si usa a</legend><div class="seg">
       <label><input type="radio" name="fam" value="g" checked><span>Peso</span></label><label><input type="radio" name="fam" value="ml"><span>Volume</span></label><label><input type="radio" name="fam" value="pz"><span>Pezzi</span></label></div></fieldset>
     <fieldset><legend class="lab">Come lo compri</legend><div class="seg">
       <label><input type="radio" name="modo" value="conf" checked><span>A confezione</span></label><label><input type="radio" name="modo" value="unit"><span id="etU">Prezzo al kg</span></label></div></fieldset>
-    <div><label for="prezzo" id="lPrezzo">Prezzo della confezione</label><input id="prezzo" inputmode="decimal" autocomplete="off" placeholder="0,00"><p class="aiuto">In euro, IVA esclusa</p></div>
+    <div><label for="prezzo"><span id="lPrezzo">Prezzo della confezione</span> <i>(in euro, IVA esclusa)</i></label><input id="prezzo" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
     <div id="boxConf"><div class="tre">
       <div><label for="pezzi">Quanti</label><input id="pezzi" inputmode="decimal" autocomplete="off" value="1"></div>
       <div id="boxCont"><label for="cont">Da</label><input id="cont" inputmode="decimal" autocomplete="off" placeholder="Es. 2,5"></div>
       <div id="boxUn"><label for="un">Unità</label><select id="un"></select></div>
     </div><p class="aiuto" id="esConf"></p></div>
-    <div class="ris" aria-live="polite" id="ris"></div>
-    <div id="boxScarto"><label for="scarto">Scarto % <i>(buccia, torsolo, lische: quanto butti)</i></label><input id="scarto" inputmode="decimal" autocomplete="off" value="0"></div>
-    <div class="due" id="boxExtra"><div id="boxDens"><label for="dens">Peso di 1 litro, in kg <i>(se lo sai)</i></label><input id="dens" inputmode="decimal" autocomplete="off" placeholder="Es. 0,92"></div>
-      <div id="boxPeso"><label for="pesoPz">Peso di 1 pezzo già pulito, in g <i>(uovo senza guscio; se lo sai)</i></label><input id="pesoPz" inputmode="decimal" autocomplete="off" placeholder="Es. 55"></div></div>
-    <p class="aiuto" id="aiExtra" style="margin-top:-8px"></p>
-    <div class="due"><div><label for="forn">Fornitore <i>(facoltativo)</i></label><input id="forn" list="dl" autocomplete="off" maxlength="80"><datalist id="dl"></datalist></div>
-      <div><label for="data">Data del prezzo</label><input id="data" type="date"></div></div>
+    <div id="boxScarto"><label for="scarto">Scarto % <i>(quanto butti del peso comprato)</i></label><input id="scarto" inputmode="decimal" autocomplete="off" value="0" aria-describedby="scartoN"><p class="aiuto" id="scartoN">Es. compri 1 kg di cipolle, butti 120 g: 12</p></div>
+    <details id="dettAll"><summary><span>Allergeni: <span id="sumAll">da compilare</span></span></summary>
     <fieldset><legend class="lab">Allergeni <i>(leggi l'etichetta del prodotto che usi)</i></legend>
       <div class="opz">
         <label><input type="radio" name="ast" value="nc" checked>Da compilare</label>
@@ -270,12 +299,21 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
       <div class="spunte" id="listaAll" hidden></div>
       <div id="boxAllData" hidden style="margin-top:10px"><label for="alldata">Ultima verifica sull'etichetta</label><input id="alldata" type="date"></div>
       <p class="aiuto" id="aiAll"></p>
-    </fieldset>
-    <p class="err" id="errI" role="alert" hidden></p>
-    <div class="az"><button type="button" class="via" id="elimina" hidden>Elimina</button><button class="pri">Salva</button></div>
+    </fieldset></details>
+    <details id="dettAltri"><summary><span>Altri dati <small id="sumAltri"></small></span></summary><div class="dentro">
+    <div><label for="cat">Tipologia <i>(per dividere l'elenco)</i></label><select id="cat"></select></div>
+    <div id="boxCatN" hidden><label for="catN">Nuova tipologia</label><input id="catN" autocomplete="off" maxlength="40" placeholder="Es. prodotti senza glutine"></div>
+    <div class="due" id="boxExtra"><div id="boxDens"><label for="dens">Peso di 1 litro, in kg <i>(se lo sai)</i></label><input id="dens" inputmode="decimal" autocomplete="off" placeholder="Es. 0,92"></div>
+      <div id="boxPeso"><label for="pesoPz">Peso di 1 pezzo già pulito, in g <i>(uovo senza guscio; se lo sai)</i></label><input id="pesoPz" inputmode="decimal" autocomplete="off" placeholder="Es. 55"></div></div>
+    <p class="aiuto" id="aiExtra" style="margin-top:-8px"></p>
+    <div class="due"><div><label for="forn">Fornitore <i>(facoltativo)</i></label><input id="forn" list="dl" autocomplete="off" maxlength="80"><datalist id="dl"></datalist></div>
+      <div><label for="data">Data del prezzo</label><input id="data" type="date"></div></div>
+    </div></details>
     <div id="usato"></div>
     <div id="storia"></div>
-  </div></form></dialog>
+    <button type="button" class="via" id="elimina" hidden>Elimina ingrediente</button>
+  </div>
+  <div class="pie"><p class="err" id="errI" role="alert" hidden></p><div class="pieriga"><div><div id="ris" aria-live="polite"></div><small id="pieAll" class="ar" hidden></small></div><button class="pri">Salva</button></div></div></form></dialog>
 
 <dialog id="dFor" aria-labelledby="tFor"><form id="fFor" novalidate>
   <div class="dt"><h2 id="tFor">Fornitore</h2><button type="button" data-chiudi>Chiudi</button></div>
@@ -290,28 +328,29 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
     <fieldset><legend class="lab">Che cos'è</legend><div class="seg">
       <label><input type="radio" name="rtipo" value="piatto" checked><span>Piatto</span></label><label><input type="radio" name="rtipo" value="sub"><span>Prep base</span></label></div>
       <p class="aiuto" id="aiTipo"></p></fieldset>
-    <div id="boxPorz"><label for="rporz">Porzioni <i>(quante ne escono dalle dosi che scriverai)</i></label><input id="rporz" inputmode="decimal" autocomplete="off" placeholder="Es. 4"></div>
+    <div id="boxPorz"><label for="rporz">Porzioni <i>(per quante scriverai le dosi)</i></label><input id="rporz" inputmode="decimal" autocomplete="off" placeholder="Es. 4"></div>
     <div id="boxResa" hidden><div class="due"><div><label for="rresa">Quanta ne esce</label><input id="rresa" inputmode="decimal" autocomplete="off" placeholder="Es. 2"></div>
       <div><label for="rresaun">Unità</label><select id="rresaun"><option>kg</option><option>g</option><option>l</option><option>ml</option><option>pz</option></select></div></div>
       <p class="aiuto">Pesala a fine cottura: è la resa totale. Puoi anche scriverla dopo.</p></div>
     <p class="err" id="errR" role="alert" hidden></p>
-    <button class="pri" id="bRic">Crea e aggiungi le righe</button>
+    <button class="pri" id="bRic">Crea e aggiungi gli ingredienti</button>
   </div></form></dialog>
 
 <dialog id="dRiga" aria-labelledby="tRiga"><form id="fRiga" novalidate>
-  <div class="dt"><h2 id="tRiga">Aggiungi una riga</h2><button type="button" data-chiudi>Fatto</button></div>
+  <div class="dt"><h2 id="tRiga">Aggiungi un ingrediente</h2><button type="button" data-chiudi>Fatto</button></div>
   <div class="dc">
+    <p id="rigaFatto" role="status"></p>
     <div id="rigaCerca">
-      <label for="qriga">Cosa aggiungi</label><input id="qriga" type="search" autocomplete="off" placeholder="Scrivi 3 lettere">
+      <label for="qriga">Nome <i>(ingrediente o prep base)</i></label><input id="qriga" type="search" autocomplete="off" placeholder="Scrivi 3 lettere">
       <ul class="righe" id="rigaLista" style="margin-top:8px"></ul>
     </div>
     <div id="rigaQta" hidden>
-      <p style="margin:0 0 10px"><b id="rigaNome" style="font-size:19px"></b><br><span class="aiuto" id="rigaInfo"></span></p>
+      <p style="margin:0 0 10px"><b id="rigaNome" style="font-size:1.1875rem"></b><br><span class="aiuto" id="rigaInfo"></span></p>
       <div class="due"><div><label for="rigaQ" id="rigaLab">Quantità netta <i>(a crudo, già pulita)</i></label><input id="rigaQ" inputmode="decimal" autocomplete="off" placeholder="0"></div>
         <div><label for="rigaUn">Unità</label><select id="rigaUn"></select></div></div>
       <div class="ris" id="rigaRis" aria-live="polite" style="margin-top:12px"></div>
       <p class="err" id="errRiga" role="alert" hidden style="margin-top:10px"></p>
-      <div class="az" style="margin-top:14px"><button type="button" class="via" id="rigaVia" hidden>Togli la riga</button><button type="button" id="rigaCambia">Cambia ingrediente</button><button class="pri" id="rigaOk">Aggiungi</button></div>
+      <div class="az" style="margin-top:14px"><button type="button" class="via" id="rigaVia" hidden>Togli dalla ricetta</button><button type="button" id="rigaCambia">Cambia ingrediente</button><button class="pri" id="rigaOk">Aggiungi</button></div>
     </div>
   </div></form></dialog>
 
@@ -330,6 +369,7 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
     <p class="aiuto" style="margin:0 0 12px"><b>0</b> = in carta ma non venduto. <b>Vuoto</b> = non in carta, o non lo sai. Il periodo vale per tutta l'app: se lo cambi, aggiorna le porzioni di tutti i piatti.</p>
     <div><label for="vper">Periodo <i>(promemoria, facoltativo)</i></label><input id="vper" maxlength="40" autocomplete="off" placeholder="Es. novembre 2026"></div>
     <div id="listaVend" class="vend"></div>
+    <div id="notaVend" hidden><p class="nota" style="margin:0 0 8px">Ci sono numeri scritti e non ancora salvati.</p><button type="button" id="vendTorna">Torna ai numeri salvati</button></div>
     <p class="err" id="errV" role="alert" hidden></p>
     <div class="az"><button type="button" id="vendVuota">Svuota tutte</button><button class="pri">Salva</button></div></div></form></dialog>
 
@@ -340,8 +380,8 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
     <div class="opz" style="margin-top:12px"><label><input type="checkbox" id="pvecchi">Solo i prezzi più vecchi di 90 giorni o mancanti</label></div>
     <div id="listaPrezzi" class="vend"></div>
     <p class="nota" id="notaPrezzi" hidden></p>
-    <p class="err" id="errP" role="alert" hidden></p>
-    <button class="pri">Salva i prezzi</button></div></form></dialog>
+  </div>
+  <div class="pie"><p class="err" id="errP" role="alert" hidden></p><button class="pri" style="width:100%">Salva i prezzi</button></div></form></dialog>
 
 <dialog id="dScala" aria-labelledby="tScala">
   <div class="dt"><h2 id="tScala">Scala le dosi</h2><button type="button" data-chiudi>Chiudi</button></div>
@@ -368,6 +408,7 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
 
 <script src="calc.js"></script>
 <script src="importa.js"></script>
+<script src="esempio.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

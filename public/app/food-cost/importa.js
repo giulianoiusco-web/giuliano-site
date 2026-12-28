@@ -360,7 +360,7 @@ function ricette(righe, col, testa, nome, fisso) {
     if (!q.u && tu && !unita(tu)) { saltate.push({ riga: k + 1, perche: ni + ': unità non riconosciuta («' + tu + '»)' }); continue; }
     const u = q.u || (tu ? unita(tu) : null) || (fisso ? { un: fisso, k: 1 } : null) || uTesta;
     if (!u) { saltate.push({ riga: k + 1, perche: ni + ': manca l\'unità' }); continue; }
-    if (!pQ && dubbio(qv)) note.push({ riga: k + 1, perche: ni + ': «' + qv + '» letto come ' + q.n.toLocaleString('it-IT') + ' (il punto come separatore delle migliaia). Se era ' + String(qv).match(/\d+\.\d{3}/)[0].replace('.', ',') + ', correggi la quantità' });
+    if (!pQ && dubbio(qv)) note.push({ riga: k + 1, ric: cur.nome, perche: ni + ': «' + qv + '» letto come ' + q.n.toLocaleString('it-IT') + ' (il punto come separatore delle migliaia). Se era ' + String(qv).match(/\d+\.\d{3}/)[0].replace('.', ',') + ', correggi la quantità' });
     cur.righe.push({ nome: ni.slice(0, 80), q: tondo(q.n * u.k), un: u.un });
   }
   return { ricette: out.filter(r => r.righe.length), saltate, note };

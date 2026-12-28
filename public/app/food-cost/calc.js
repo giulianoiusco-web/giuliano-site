@@ -91,7 +91,11 @@ function motore(S) {
         else {
           riga.nome = i.nome; riga.famBase = i.fam;
           const e = erroreIngrediente(i);
-          if (e) riga.err = e;
+          if (e) {
+            riga.err = e; // il prezzo manca, ma dosi e scarto no: la quantità da comprare si può dire lo stesso
+            const s = i.fam === 'pz' ? 0 : i.scarto || 0, b = converti(x.q, x.un, i.fam, i.dens, i.pesoPz);
+            if (b != null && s >= 0 && s <= 99) { riga.base = b; riga.lordo = b * 100 / (100 - s); }
+          }
           else if (!riga.err) {
             const b = converti(x.q, x.un, i.fam, i.dens, i.pesoPz);
             if (b == null) riga.err = perche(x.un, i.fam, 'nell\'ingrediente');
@@ -123,8 +127,8 @@ function motore(S) {
       if (riga.err) o.ok = false; else o.totale += riga.costo;
       o.righe.push(riga);
     }
-    if (!(r.righe || []).length) { o.ok = false; o.errori.push('nessuna riga'); }
-    if (o.righe.some(x => x.err)) o.errori.push('righe da sistemare: ' + o.righe.filter(x => x.err).length);
+    if (!(r.righe || []).length) { o.ok = false; o.errori.push('mancano gli ingredienti'); }
+    if (o.righe.some(x => x.err)) o.errori.push('ingredienti da sistemare: ' + o.righe.filter(x => x.err).length);
     if (o.livelli > MAX_LIVELLI) { o.ok = false; o.errori.push('troppi livelli di prep base (massimo ' + MAX_LIVELLI + ')'); }
     if (o.ciclo) { o.ok = false; o.errori.push('ciclo tra prep base'); }
     if (r.tipo === 'sub') {
@@ -234,7 +238,7 @@ function motivoAllergeni(a) {
   const p = [], n = a.mancanti.size;
   if (n) p.push(n + (n === 1 ? ' ingrediente da compilare' : ' ingredienti da compilare') + ' (' + [...a.mancanti].join(', ') + ')');
   if (a.senzaRighe.size) p.push((a.senzaRighe.size === 1 ? 'prep base senza ingredienti' : 'prep base senza ingredienti') + ' (' + [...a.senzaRighe].join(', ') + ')');
-  if (a.rotta) p.push('una riga rimanda a un dato eliminato');
+  if (a.rotta) p.push('un ingrediente rimanda a un dato eliminato');
   return p.join('; ');
 }
 function testoAllergeni(a) {
@@ -273,7 +277,7 @@ const MIN_CONFRONTO = 4; // sotto i 4 piatti con le vendite il confronto tra pia
 function vendite(C, V, imp) {
   const s = { n: 0, porzioni: 0, incasso: 0, costo: 0, margine: 0, fc: null, colore: '', margineMedio: null, soglia: null, senza: 0, fuori: 0, righe: [] };
   C.forEach((c, k) => {
-    const v = V[k], scritto = v != null && v >= 0 && isFinite(v), ok = !!c && c.fc != null && c.margine != null;
+    const v = V[k] == null || V[k] === '' ? null : +V[k], scritto = v != null && v >= 0 && isFinite(v), ok = !!c && c.fc != null && c.margine != null;
     if (!ok) { if (scritto && v > 0) s.fuori++; s.righe.push(null); return; }
     if (!scritto) { s.senza++; s.righe.push(null); return; }
     s.n++; s.porzioni += v; s.incasso += c.netto * v; s.costo += c.costoPorzione * v; s.margine += c.margine * v;
@@ -291,11 +295,17 @@ function prezzoPer(costoPorzione, fc, iva) {
   const netto = costoPorzione / (fc / 100);
   return { netto, prezzo: netto * (1 + (iva >= 0 ? iva : 0) / 100) };
 }
+// il conto della scheda stampata, passaggio per passaggio, come nel foglio «Scheda del piatto» del sito. c = risultato di motore().ricetta()
+function contoScheda(r, c, imp) {
+  if (!c || !c.ok || r.tipo === 'sub') return null;
+  const varie = r.varie != null && r.varie >= 0 ? r.varie : imp.varie, iva = r.iva != null && r.iva >= 0 ? r.iva : imp.iva, extra = c.totale * varie / 100;
+  return { ingredienti: c.totale, varie, extra, totale: c.totale + extra, porzioni: r.porzioni, costo: c.costoPorzione, prezzo: r.prezzo > 0 ? r.prezzo : null, iva, netto: c.netto, resta: c.margine, fc: c.fc };
+}
 // prezzo di acquisto scritto più di «giorni» fa
 function prezzoVecchio(data, giorni, oggi) {
   if (!/^\d{4}-\d\d-\d\d$/.test(data || '') || !/^\d{4}-\d\d-\d\d$/.test(oggi || '')) return false;
   return Math.round((new Date(oggi + 'T00:00:00Z') - new Date(data + 'T00:00:00Z')) / 864e5) > giorni; // in UTC: il cambio dell'ora non sposta il conto dei giorni
 }
 
-g.FC = { INB, FAMU, UNITA, MAX_LIVELLI, ALLERGENI, AVVISO_ALLERGENI, unitario, erroreIngrediente, converti, motore, vecchia, testoAllergeni, motivoAllergeni, colore, riepilogo, vendite, prezzoPer, prezzoVecchio, MIN_CONFRONTO };
+g.FC = { INB, FAMU, UNITA, MAX_LIVELLI, ALLERGENI, AVVISO_ALLERGENI, unitario, erroreIngrediente, converti, motore, vecchia, testoAllergeni, motivoAllergeni, colore, riepilogo, vendite, prezzoPer, prezzoVecchio, contoScheda, MIN_CONFRONTO };
 })(typeof window !== 'undefined' ? window : globalThis);

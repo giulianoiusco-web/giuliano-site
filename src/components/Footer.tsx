@@ -29,6 +29,7 @@ export const Footer = () => {
                 href="https://www.instagram.com/_soscucina_/" 
                 target="_blank" 
                 rel="noopener noreferrer"
+                aria-label="Instagram di SOS Cucina"
                 className="text-gray-400 hover:text-chef-olive-chiaro transition-colors"
               >
                 <Instagram className="h-6 w-6" />
@@ -44,12 +45,14 @@ export const Footer = () => {
               </a>
               <a 
                 href="mailto:info@soscucina.it"
+                aria-label="Scrivi a SOS Cucina"
                 className="text-gray-400 hover:text-chef-olive-chiaro transition-colors"
               >
                 <Mail className="h-6 w-6" />
               </a>
               <a 
                 href="tel:+393492169864"
+                aria-label="Chiama SOS Cucina"
                 className="text-gray-400 hover:text-chef-olive-chiaro transition-colors"
               >
                 <Phone className="h-6 w-6" />
@@ -107,6 +110,7 @@ export const Footer = () => {
               <Link to="/media" className="hover:text-chef-olive-chiaro transition-colors">Media</Link>
               <Link to="/articoli" className="hover:text-chef-olive-chiaro transition-colors">Articoli</Link>
               <Link to="/calcolatore-food-cost" className="hover:text-chef-olive-chiaro transition-colors">Calcolatore food cost</Link>
+              <Link to="/app-food-cost" className="hover:text-chef-olive-chiaro transition-colors">App food cost</Link>
               <Link to="/test-cucina" className="hover:text-chef-olive-chiaro transition-colors">Test della cucina</Link>
               <Link to="/privacy" className="hover:text-chef-olive-chiaro transition-colors">Privacy e cookie</Link>
             </div>

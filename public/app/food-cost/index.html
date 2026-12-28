@@ -1,16 +1,17 @@
 <!DOCTYPE html>
-<html lang="it" data-versione="0.18">
+<html lang="it" data-versione="1.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Food cost SOS Cucina</title>
-<meta name="claude:search" content="App per calcolare il food cost di un locale: ingredienti con prezzi e scarti, ricette e prep base, menu e allergeni dichiarati. Si inseriscono i dati e si leggono costo a porzione, food cost e margine. Schermate chiare con barra in basso, pensate per il telefono. I dati restano nel browser. Versione di prova.">
-<meta name="description" content="App food cost per ristoranti, versione di prova: ingredienti, ricette con prep base, food cost, allergeni, menu. I dati restano sul dispositivo.">
+<meta name="claude:search" content="App per calcolare il food cost di un locale: ingredienti con prezzi e scarti, ricette e prep base, menu e allergeni dichiarati. Si inseriscono i dati e si leggono costo a porzione, food cost e margine. Schermate chiare con barra in basso, pensate per il telefono. I dati restano nel browser.">
+<meta name="description" content="App food cost per ristoranti: ingredienti, ricette con prep base, food cost, allergeni, menu. I dati restano sul dispositivo.">
 <meta name="theme-color" content="#687531">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icona-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Food cost">
 <style>
@@ -86,7 +87,7 @@ dialog .err{position:sticky;bottom:10px;z-index:1;background:var(--card);border:
 .righe li{border-bottom:1px solid var(--line)}
 .righe button{width:100%;border:0;border-radius:0;background:transparent;text-align:left;padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;font-weight:400}
 .righe b{overflow-wrap:anywhere}.righe .p{font-weight:700;white-space:nowrap;text-align:right}.righe small{color:var(--soft);font-size:0.875rem;grid-column:1/-1}
-.az{display:flex;gap:10px;flex-wrap:wrap}.az .pri{flex:1}
+.az{display:flex;gap:10px;flex-wrap:wrap}.az .pri{flex:1 0 auto}.tit button{flex:none}
 label,.lab{display:block;font-weight:600;font-size:0.9375rem;margin-bottom:5px}
 label i,.lab i{font-style:normal;font-weight:400;color:var(--soft)}
 fieldset{border:0;padding:0;margin:0}
@@ -103,6 +104,7 @@ fieldset{border:0;padding:0;margin:0}
 .aiuto{font-size:0.875rem;color:var(--soft);margin:5px 0 0}
 details{border:1px solid var(--line);border-radius:10px;padding:0 12px}details summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}details[open]{padding-bottom:12px}
 details summary::after{content:'▾' / '';margin-left:auto;padding-left:10px;color:var(--soft)}details[open]>summary::after{content:'▴' / ''}
+details.come{border:0;padding:0;margin-top:2px}details.come summary{font-size:0.875rem;color:var(--testo);justify-content:flex-start}details.come summary::after{margin-left:0;padding-left:6px}details.come[open]{padding-bottom:4px}details.come .nota{margin-top:0}details.come .nota+.nota{margin-top:8px}
 summary small{font-weight:400;color:var(--soft);font-size:0.875rem}.dentro{display:grid;gap:14px}
 #dIng,#dPrezzi{scroll-padding:70px 0 110px}
 .pie{position:sticky;bottom:0;z-index:2;background:var(--card);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom))}
@@ -138,7 +140,7 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
 </head>
 <body>
 <header><div class="in">
-  <div class="riga"><h1>Food cost</h1><p id="conta">Versione di prova · SOS Cucina</p></div>
+  <div class="riga"><h1>Food cost</h1><p id="conta">SOS Cucina</p></div>
   <nav aria-label="Sezioni">
     <button data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
     <button data-v="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>Ricette</button>
@@ -201,9 +203,26 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
       <input type="file" id="fileRip" accept=".json,application/json" hidden>
       <p class="nota">La copia è un file che resta a te: salvalo fuori dal telefono (Drive, email a te stesso). Senza copia, se cancelli i dati del browser o perdi il telefono, i dati spariscono.</p>
     </div>
+    <div class="card" id="boxCodice" hidden>
+      <h3>Versione gratuita e codice</h3>
+      <p id="statoCod"></p>
+      <div id="codForm"><label for="codice">Codice di sblocco</label><input id="codice" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FC-XXXX-XXXX-XXXX" aria-describedby="errCod"><p class="err" id="errCod" role="alert" style="margin-top:8px" hidden></p>
+        <div class="az" style="margin-top:10px"><button type="button" class="pri" data-az="codice">Sblocca</button></div>
+        <p class="nota">Il codice si controlla qui, anche senza rete. <a href="https://soscucina.it/app-food-cost" target="_blank" rel="noopener" style="color:var(--testo);font-weight:600">Come si compra</a></p></div>
+    </div>
+    <div class="card">
+      <h3>Usala anche su un altro dispositivo</h3>
+      <p>Telefono e computer non si aggiornano da soli: i dati si portano con la copia.</p>
+      <ol style="margin:0 0 8px;padding-left:20px">
+        <li>Qui, premi «Salva una copia» e manda il file all'altro dispositivo (email a te stesso, Drive).</li>
+        <li>Sull'altro dispositivo apri l'app e vai in «Dati».</li>
+        <li>Premi «Ripristina da una copia» e scegli il file.</li>
+      </ol>
+      <p class="nota">Scrivi i dati su un dispositivo solo e usa l'altro per leggere. Se hai scritto su tutti e due, al ripristino scegli «Unisci»: entrano le voci che mancano, ma le modifiche fatte a una voce già presente non passano.</p>
+    </div>
     <div class="card">
       <h3>Importa da Excel o Word</h3>
-      <p style="margin:0 0 10px">Hai già un listino prezzi o delle ricette in un file, tuo o di un cliente? Caricalo qui: l'app legge le tabelle e ti fa vedere cosa cambia prima di salvare.</p>
+      <p style="margin:0 0 10px">Hai già un listino prezzi o delle ricette in un file? Caricalo qui: l'app legge le tabelle e ti fa vedere cosa cambia prima di salvare.</p>
       <div class="az"><button data-az="importa">Scegli il file</button><button type="button" data-v="porta">Come porto dentro i miei dati</button></div>
       <input type="file" id="fileImp" accept=".xlsx,.xlsm,.docx,.csv,.txt" hidden>
       <p class="err" id="errFile" role="alert" style="margin-top:10px" hidden></p>
@@ -225,13 +244,17 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
         <div><label for="iToll">Quanti punti sopra restano gialli</label><input id="iToll" inputmode="decimal" data-imp="toll"></div></div>
       <div class="due" style="margin-top:12px"><div><label for="iIva">IVA sui piatti, %</label><input id="iIva" inputmode="decimal" data-imp="iva"></div>
         <div><label for="iVarie">Extra sui piatti, % <i>(sale, olio, piccole aggiunte)</i></label><input id="iVarie" inputmode="decimal" data-imp="varie"></div></div>
-      <p class="nota">Il segno è un cerchio verde fino al food cost che scegli, un triangolo giallo entro i punti sopra, un quadrato rosso oltre. Sono valori di partenza che decidi tu, non uno standard. IVA ed extra valgono per i piatti nuovi: in ogni piatto puoi cambiarle.</p>
+      <p class="nota">Il segno è un cerchio verde fino al food cost che scegli, un triangolo giallo entro i punti sopra, un quadrato rosso oltre. Sono valori di partenza che decidi tu, non uno standard. IVA ed extra valgono per i piatti nuovi: in ogni piatto puoi cambiarli.</p>
     </div>
     <div class="card" id="boxInstalla" hidden><h3>Installa l'app</h3><p>Così la apri dalla schermata Home e funziona anche senza rete.</p><button class="pri" data-az="installa">Installa</button></div>
+    <div class="card" id="boxIos" hidden><h3>Aggiungila alla schermata Home</h3>
+      <ol style="margin:0 0 8px;padding-left:20px"><li>In Safari tocca «Condividi» (il quadrato con la freccia).</li><li>Scegli «Aggiungi alla schermata Home».</li><li>Da quel momento apri l'app sempre da lì.</li></ol>
+      <p class="nota">Fallo prima di scrivere i tuoi dati: Safari può cancellare quelli dei siti che non apri da un po', e l'app sulla schermata Home può partire vuota. Se hai già scritto qualcosa, salva prima una copia e ripristinala nell'app sulla schermata Home.</p></div>
     <div class="card">
-      <h3>Versione di prova</h3>
+      <h3>Informazioni e limiti</h3>
       <ul>
-        <li>È una versione di prova: può avere errori e cambiare. Controlla i numeri prima di usarli per prezzi, menu o acquisti.</li>
+        <li>L'app è di SOS Cucina, di Giuliano Iusco, Bari. Domande o errori: <a href="mailto:info@soscucina.it" style="color:var(--testo);font-weight:600">info@soscucina.it</a>. <a href="https://soscucina.it/privacy" target="_blank" rel="noopener" style="color:var(--testo);font-weight:600">Privacy</a>.</li>
+        <li>I conti dipendono dai dati che scrivi: controllali prima di usarli per prezzi, menu o acquisti. L'app non è una consulenza.</li>
         <li>I dati restano solo su questo dispositivo e in questo browser. SOS Cucina non li riceve e non può recuperarli: niente account, statistiche o cookie.</li>
         <li>L'app aiuta a fare i conti: non promette risparmi né risultati.</li>
         <li>Scrivi i prezzi di acquisto IVA esclusa, come in fattura. Il prezzo in menu si scrive IVA inclusa.</li>
@@ -240,6 +263,7 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
       <ul>
         <li>Non verifica i dati: mostra solo quello che inserisci tu, leggendo etichetta e scheda tecnica.</li>
         <li>Se cambi marca o prodotto, ricontrolla gli allergeni di quell'ingrediente. L'app segnala i dati più vecchi di 12 mesi.</li>
+        <li>«Da compilare» non vuol dire che l'allergene non c'è.</li>
         <li>Non considera le tracce («può contenere»), le contaminazioni in lavorazione né le modifiche al piatto chieste dal cliente.</li>
         <li>Non è l'informazione per il cliente: le schede sono a uso interno.</li>
         <li>Dopo un ripristino da una copia, ricontrolla le ricette con allergeni incompleti.</li>
@@ -249,6 +273,29 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
     </div>
     <p><button class="via" data-az="svuota">Cancella tutti i dati</button> <span class="nota" id="versione"></span></p>
     <p class="nota" id="senzaRete"></p>
+  </section>
+
+  <section id="v-guida" class="info" hidden>
+    <button type="button" class="indietro" data-v="home">‹ Home</button>
+    <div class="tit"><h2>Come si comincia</h2></div>
+    <p style="margin:0 0 14px">Non serve tutto il menu: bastano i cinque piatti che vendi di più.</p>
+    <div class="card"><h3>1. Prepara le cose</h3>
+      <p>L'ultima fattura di ogni fornitore, la bilancia e le ricette dei cinque piatti, anche a voce da chi li cucina.</p></div>
+    <div class="card"><h3>2. Scrivi il primo piatto</h3>
+      <p>Nome e porzioni, poi gli ingredienti uno alla volta. Quelli che mancano li crei mentre scrivi, con il prezzo della fattura, IVA esclusa.</p>
+      <p>Pesa le dosi, non andare a occhio. Scrivi il peso pulito, l'app aggiunge lo scarto.</p>
+      <p>Se il piatto usa una salsa o un impasto fatto da te, scrivi prima la prep base, con quanta ne esce.</p>
+      <p>Per lo scarto, pesalo una volta: su 1 kg di cipolle butti 120 g, scarto 12%.</p>
+      <div class="az"><button type="button" class="pri" data-az="nuovaRic">Nuova ricetta</button><button type="button" data-v="porta">Ho già i dati in Excel o Word</button></div></div>
+    <div class="card"><h3>3. Leggi il risultato</h3>
+      <p>Scrivi il prezzo in menu: compaiono costo a porzione, food cost e margine. Se un numero ti sorprende, controlla prima unità e dosi: per esempio 100 kg al posto di 100 g.</p></div>
+    <div class="card"><h3>4. Metti al sicuro</h3>
+      <p>Dopo il primo piatto salva una copia da «Dati». Poi rifalla quando hai lavorato parecchio.</p></div>
+    <div class="card"><h3>5. Tienila viva</h3>
+      <p>Quando arriva una fattura apri «Ingredienti» e premi «Aggiorna i prezzi dalla fattura»: tutti i piatti si ricalcolano. Una volta al mese scrivi le porzioni vendute e guarda «Sulle vendite».</p></div>
+    <div class="card"><h3>Vuoi parlarne con Giuliano?</h3>
+      <p>Il check-up di 15 minuti è gratuito, in video o al telefono.</p>
+      <p style="margin-bottom:0"><a href="https://soscucina.it/prenota" target="_blank" rel="noopener" style="color:var(--testo);font-weight:600">Prenota il check-up</a>, oppure scrivi a <a href="mailto:info@soscucina.it" style="color:var(--testo);font-weight:600">info@soscucina.it</a>.</p></div>
   </section>
 
   <section id="v-porta" class="info" hidden>
@@ -409,6 +456,7 @@ dialog::backdrop{background:rgba(20,20,12,.6)}
 <script src="calc.js"></script>
 <script src="importa.js"></script>
 <script src="esempio.js"></script>
+<script src="codici.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

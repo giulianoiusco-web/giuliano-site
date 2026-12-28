@@ -1,7 +1,7 @@
 {
   "name": "Food cost SOS Cucina",
   "short_name": "Food cost",
-  "description": "Costo dei piatti, food cost e allergeni dichiarati. I dati restano sul dispositivo. Versione di prova.",
+  "description": "Costo dei piatti, food cost e allergeni dichiarati. I dati restano sul dispositivo.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",

@@ -1,8 +1,8 @@
 /* Food cost SOS Cucina · funzionamento senza rete.
    Tiene in memoria solo i file dell'app. I dati (ingredienti, ricette) NON passano da qui: stanno nel browser.
    A ogni versione nuova cambiare VERSIONE: la vecchia memoria viene cancellata. */
-const VERSIONE = 'foodcost-0.18-20261228';
-const FILE = ['./', 'index.html', 'calc.js', 'importa.js', 'esempio.js', 'app.js', 'manifest.webmanifest', 'icona.svg', 'icona-192.png', 'icona-512.png',
+const VERSIONE = 'foodcost-1.0-20261228';
+const FILE = ['./', 'index.html', 'calc.js', 'importa.js', 'esempio.js', 'codici.js', 'app.js', 'manifest.webmanifest', 'icona.svg', 'icona-192.png', 'icona-512.png',
   'fonts/inter-latin-wght-normal.woff2', 'fonts/playfair-display-latin-wght-normal.woff2'];
 const ATTESA = 3000; // con segnale debole non si aspetta la rete all'infinito: dopo 3 secondi si usa la copia in memoria
 

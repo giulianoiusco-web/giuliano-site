@@ -313,8 +313,9 @@ const Calcolatore = () => {
             <section className="rounded-3xl bg-chef-cream/60 border border-chef-olive/15 p-6">
               <h2 className="font-playfair text-xl font-bold text-chef-charcoal mb-2">E il resto del menu?</h2>
               <p className="text-chef-charcoal/80 mb-4">
-                Un piatto si calcola in cinque minuti. Un menu intero, con fornitori, scarti e prezzi che cambiano, chiede un metodo.
-                Ne parliamo in un check-up gratuito di 15 minuti.
+                Per tenere insieme tutti i piatti, con scarti e prezzi che cambiano, c'è l'
+                <Link to="/app-food-cost" className="text-chef-olive underline underline-offset-2">app food cost</Link>. Se vuoi guardare i conti
+                con me, il check-up di 15 minuti è gratuito.
               </p>
               <Button asChild className="bg-chef-olive hover:bg-chef-olive/90 text-white">
                 <Link to="/prenota">Prenota il check-up gratuito</Link>

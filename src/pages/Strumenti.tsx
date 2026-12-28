@@ -261,13 +261,13 @@ const Strumenti = () => {
         <div className="max-w-3xl mb-10">
           <h1 className="text-4xl md:text-5xl font-playfair font-bold text-chef-charcoal mb-4">Strumenti per la cucina</h1>
           <p className="text-lg text-chef-charcoal/80 leading-relaxed">
-            Tre strumenti gratis da usare da solo. E i lavori che facciamo insieme, quando serve una mano.
+            Quattro strumenti gratis da usare da solo. E i lavori che facciamo insieme, quando serve una mano.
           </p>
         </div>
 
         <section aria-labelledby="gratis" className="mb-16">
           <h2 id="gratis" className={`${H2} mb-6`}>Gratis, da usare subito</h2>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2">
             <div id="fogli" className={SCHEDA}>
               <h3 className={H3}>Fogli per la cucina</h3>
               <p className="text-chef-charcoal/80 mb-5 flex-1">Tre fogli da stampare: scheda del piatto, passaggio di consegne, la mia postazione.</p>
@@ -292,6 +292,11 @@ const Strumenti = () => {
               <h3 className={H3}>Calcolatore food cost</h3>
               <p className="text-chef-charcoal/80 mb-5 flex-1">Quanto costa un piatto e quanto ti resta, tolta la spesa.</p>
               <Link to="/calcolatore-food-cost" className={PULSANTE}>Apri il calcolatore <ArrowRight className="h-4 w-4" /></Link>
+            </div>
+            <div className={SCHEDA}>
+              <h3 className={H3}>App food cost</h3>
+              <p className="text-chef-charcoal/80 mb-5 flex-1">Per tutto il menu: ingredienti, ricette, food cost e margine di ogni piatto.</p>
+              <Link to="/app-food-cost" className={PULSANTE}>Guarda l'app <ArrowRight className="h-4 w-4" /></Link>
             </div>
             <div className={SCHEDA}>
               <h3 className={H3}>Quanto è in ordine la tua cucina?</h3>

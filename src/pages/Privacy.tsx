@@ -7,7 +7,7 @@ import { siteInfo } from '@/lib/siteInfo';
 // Testo da sito/privacy_v0.4.md (parte B) con una correzione del 19/12/2026: la posta del dominio è su Aruba, non su Cloudflare.
 // Solo i trattamenti attivi alla pubblicazione (niente moduli, newsletter, acquisti, statistiche).
 // Pubblicazione autorizzata da Giuliano il 19/12/2026 (00_regia/decisioni.md).
-const DATA_AGGIORNAMENTO = "25 dicembre 2026";
+const DATA_AGGIORNAMENTO = "28 dicembre 2026";
 
 const rows: { situazione: string; dati: string; perche: string; base: string; durata: string }[] = [
   {
@@ -182,7 +182,7 @@ const Privacy = () => {
             eventuali cookie.
           </p>
           <p>
-            L'app food cost, in versione di prova, salva sul tuo dispositivo, nella memoria del browser, quello che inserisci e i file che
+            L'app food cost salva sul tuo dispositivo, nella memoria del browser, quello che inserisci e i file che
             servono per usarla senza rete. Serve solo a farla funzionare: quei dati non vengono inviati a me né ad altri e io non li vedo.
             Restano finché non li cancelli dall'app o dal browser; se li cancelli o cambi dispositivo senza una copia, non posso
             recuperarli. Aprire l'app comporta i normali dati tecnici di visita (punto 2). Se mi mandi una copia o una schermata, la tratto
